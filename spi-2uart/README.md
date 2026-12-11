@@ -4,16 +4,18 @@
 
 ![SPI-2UART rev A](images/module-iso.png)
 
-A small board that plugs onto pins 17–26 of the 40-pin header J12 of a Jetson developer kit and adds two serial ports through an NXP SC16IS752 dual UART: `/dev/ttySC0` and `/dev/ttySC1`. Each port ends in a GH 1.25 mm 6-pin connector wired like a Pixhawk TELEM port, so a flight controller plugs in with a straight cable.
+A small board that plugs onto pins 17–26 of the 40-pin header J12 of a Jetson developer kit and adds two serial ports through an NXP SC16IS752 dual UART: `/dev/ttySC0` and `/dev/ttySC1`. Each port ends in a GH 1.25 mm 6-pin connector with the device-side pinout of a Pixhawk TELEM link (pin 2 = RX, pin 3 = TX), so it goes to a flight controller's TELEM port with a **straight 1:1 cable**.
 
 The board is printed "JETSON SPI > 2x UART rev A".
 
+> **Use a straight cable, pin N to pin N.** The GH cable that comes in the box with a flight controller crosses RX and TX. With it, the board receives nothing, and the TX outputs of the board and the flight controller are wired to each other. Re-pin one end of that cable or use a straight one: see [The cable](#the-cable-straight-not-the-flight-controllers-own).
+
 | | |
 |---|---|
-| Tested on | Jetson Xavier NX developer kit (module P3668 on carrier P3509), JetPack 5, L4T 35.4.1: both ports, and MAVLink to a flight controller |
+| Tested on | Jetson Xavier NX developer kit (module P3668 on carrier P3509), JetPack 5, L4T 35.4.1: both ports talk MAVLink 2 with ArduPilot 4.6.3 at 115200 baud through a straight cable. Higher speeds and RTS/CTS are not tested yet |
 | Also fits | Jetson Orin Nano / Orin NX developer kit (carrier P3768): the same header pins. A JetPack 6 overlay is included, but it has not been tested on hardware yet |
-| Ports | 2 × UART with RTS/CTS: `/dev/ttySC0` on J2, `/dev/ttySC1` on J3. 3.3 V levels, Pixhawk TELEM pinout |
-| Speed | Up to 921600 baud (14.7456 MHz crystal), 64-byte FIFO in each direction. Both ports share a 4 MHz SPI link: above 460800 baud, use RTS/CTS |
+| Ports | 2 × UART with RTS/CTS: `/dev/ttySC0` on J2, `/dev/ttySC1` on J3. 3.3 V levels. Device-side TELEM pinout: a straight 1:1 cable to the flight controller |
+| Speed | Standard rates up to 921600 baud (14.7456 MHz crystal), 64-byte FIFO in each direction; tested at 115200. Both ports share a 4 MHz SPI link: above 460800 baud, use RTS/CTS |
 | Jetson side | 2×5 socket on J12 pins 17–26: 3.3 V, GND, SPI1 (MOSI, MISO, SCK, CS0) and the interrupt on pin 18 |
 | Power | 3.3 V from J12 pin 17. Red power LED |
 | Size | 35 × 22.5 mm, 1.6 mm board. Overhangs the edge of the developer kit by about 15 mm |
@@ -22,7 +24,7 @@ The board is printed "JETSON SPI > 2x UART rev A".
 
 - 1 × SPI-2UART rev A board, assembled
 - 1 × 2×5 female socket, 2.54 mm pitch, **not soldered**: you solder it yourself, 10 joints (see [step 1](#1-solder-the-socket))
-- No cables. For a flight controller you need a GH 1.25 mm 6-pin cable, the kind used for Pixhawk TELEM ports
+- No cables. For a flight controller you need a **straight** (1:1) GH 1.25 mm 6-pin cable per port, or the flight controller's own cable with one end re-pinned (see [The cable](#the-cable-straight-not-the-flight-controllers-own))
 
 ## Before you start
 
@@ -56,7 +58,7 @@ The drawing is made from NVIDIA's 3D model of the Orin Nano developer kit. The b
 
 ![J2 and J3 pinout](images/connectors-en.png)
 
-| GH pin | Signal | Direction | Pixhawk TELEM pin |
+| GH pin | Signal | Direction | Flight-controller TELEM pin, straight cable |
 |---|---|---|---|
 | 1 | not connected | — | 1, +5 V **from** the flight controller: not used |
 | 2 | RX | into the board | 2 (flight controller TX) |
@@ -68,8 +70,19 @@ The drawing is made from NVIDIA's 3D model of the Orin Nano developer kit. The b
 - **J2** (right edge, printed `A: ttySC0`) is `/dev/ttySC0`; **J3** (left edge, printed `B: ttySC1`) is `/dev/ttySC1`.
 - The connectors have no pin numbers printed next to them, and they face opposite ways, so they are turned 180° to each other: **J2 has pin 1 at the bottom** (pin 6 next to the crystal Y1), **J3 has pin 1 at the top** (next to U2).
 - To check with a multimeter: pin 6 (GND) beeps to the connector's metal side tabs.
-- To a Pixhawk-style TELEM port, use a straight GH 6-pin cable, pin 1 to pin 1. The flight controller's +5 V on pin 1 goes nowhere on this board.
+- The flight controller's +5 V on pin 1 goes nowhere on this board.
 - RTS and CTS are optional. Without those two wires, keep hardware flow control off on both ends.
+
+### The cable: straight, not the flight controller's own
+
+The pinout is the device side of a TELEM link: pin 2 is the board's RX, pin 3 its TX. It needs a **straight** cable, pin N to pin N, so that the flight controller's TX (its pin 2) reaches the board's RX (pin 2).
+
+**The GH cable that comes in the box with a flight controller is crossed:** it swaps wires 2 and 3, and possibly 4 and 5. With it, the board receives nothing at any speed, and the TX outputs of the board and the flight controller (possibly RTS too) are wired to each other. Do not use it as it is. Either:
+
+- **Re-pin one end of the stock cable.** Swap wires 2 and 3, and 4 and 5 if those are crossed too. A GH contact comes out of the housing when you lift its latch with a needle. For TX and RX alone, three wires are enough: 2→3, 3→2, 6→6.
+- **Or use a straight 1:1 GH 6-pin cable.** To tell: lay both plugs side by side, the same way up. If the wire colours run in the same order, the cable is straight. With a multimeter: pin 2 must beep to pin 2 at the other end.
+
+Tested with a re-pinned cable: both ports talk MAVLink 2 with ArduPilot 4.6.3 at 115200 baud, in both directions.
 
 ## 4. Set up the Jetson
 
@@ -80,8 +93,8 @@ The drawing is made from NVIDIA's 3D model of the Orin Nano developer kit. The b
 
 ## Flight controller
 
-- Wire it as in [Connectors J2 and J3](#3-connectors-j2-and-j3).
-- Start at 115200 baud. Without flow control, stay at or below 460800 baud; for 921600, wire RTS/CTS and enable flow control on both ends.
+- Wire it as in [Connectors J2 and J3](#3-connectors-j2-and-j3), with a [straight cable](#the-cable-straight-not-the-flight-controllers-own).
+- Start at 115200 baud: that is what has been tested, with ArduPilot 4.6.3. Without flow control, stay at or below 460800 baud; for 921600, wire RTS/CTS and enable flow control on both ends.
 - ArduPilot, for example on TELEM2: `SERIAL2_PROTOCOL = 2` (MAVLink2), `SERIAL2_BAUD = 115` (115200; `460` = 460800, `921` = 921600), `BRD_SER2_RTSCTS = 0` without RTS/CTS wires or `1` with them.
 - PX4: `MAV_1_CONFIG = TELEM 2`, `SER_TEL2_BAUD = 115200`.
 - On the Jetson: mavlink-router, MAVROS or MAVSDK on `/dev/ttySC0` or `/dev/ttySC1` at the same speed. With RTS/CTS: `FlowControl = true` in a mavlink-router `[UartEndpoint]`, or `serial-hwfc:///dev/ttySC0:921600` as the MAVROS `fcu_url`.
@@ -122,6 +135,7 @@ SPI is the controller at `spi@3210000`, called "spi1" in `jetson-io`.
 - Plug in and remove the board only with the Jetson powered off.
 - Check that J12 pin 17 is 3.3 V before plugging the board in the first time.
 - Only 3.3 V signals on J2 and J3.
+- Never connect a flight controller through a crossed cable: the two TX outputs would drive each other.
 - Development board for makers and engineers. Not certified for aviation, medical, automotive or other safety-critical use. Sensitive to static electricity.
 
 ## In this folder

@@ -6,7 +6,7 @@
 
 | Devkit | JetPack | Стан | Тека |
 |---|---|---|---|
-| Xavier NX (модуль P3668 на платі P3509) | 5.x (L4T r35) | **Перевірено** на L4T 35.4.1: обидва порти, петля, MAVLink із польотним контролером | [`jetson/xavier-nx-jp5/`](../../jetson/xavier-nx-jp5/) |
+| Xavier NX (модуль P3668 на платі P3509) | 5.x (L4T r35) | **Перевірено** на L4T 35.4.1: обидва порти, петля, MAVLink 2 з ArduPilot 4.6.3 на 115200 через прямий кабель | [`jetson/xavier-nx-jp5/`](../../jetson/xavier-nx-jp5/) |
 | Orin Nano / Orin NX (плата P3768) | 6.x (L4T r36) | Оверлей є, **на залізі ще не перевірено** | [`jetson/orin-jp6/`](../../jetson/orin-jp6/) |
 
 Спершу припаяйте гніздо й установіть плату, як описано в [README](../../README.uk.md), при вимкненому Jetson.

@@ -189,7 +189,7 @@ body { margin: 0; }
       <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
       <button type="button" data-set-lang="uk" aria-pressed="false">УКР</button>
     </div>
-    <a class="btn small" href="{{SHOP_URL}}"><span class="en">Buy</span><span class="uk">Купити</span></a>
+    <a class="btn small" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
   </div>
 </header>
 
@@ -204,7 +204,7 @@ body { margin: 0; }
           <span class="uk">TDK InvenSense ICM-42688-P із блокувальними конденсаторами — і більше нічого. Вісім виводів у два ряди на відстані 7,62 мм: плата стає в макетну плату, як 8-вивідна мікросхема. Зв'язок через SPI або I²C при 1,8–3,3 В.</span>
         </p>
         <div class="cta">
-          <a class="btn" href="{{SHOP_URL}}"><span class="en">Buy the board</span><span class="uk">Купити плату</span></a>
+          <a class="btn" href="{{SHOP_URL}}" hidden><span class="en">Buy the board</span><span class="uk">Купити плату</span></a>
           <a class="btn ghost" href="https://github.com/vdoom/boards/tree/main/i42688-a"><span class="en">Documentation</span><span class="uk">Документація</span></a>
         </div>
         <ul class="chips">
@@ -409,8 +409,8 @@ read  0x1D, 14 bytes  -> T  AX AY AZ  GX GY GZ</code></pre>
   }
   var saved = null;
   try { saved = localStorage.getItem("site-lang"); } catch (e) {}
-  var nav = (navigator.language || "").toLowerCase();
-  setLang(saved || (nav.indexOf("uk") === 0 ? "uk" : "en"));
+  // English by default; Ukrainian only if the visitor picked it with the switch before.
+  setLang(saved === "uk" ? "uk" : "en");
   document.querySelectorAll("[data-set-lang]").forEach(function (b) {
     b.addEventListener("click", function () { setLang(b.getAttribute("data-set-lang")); });
   });

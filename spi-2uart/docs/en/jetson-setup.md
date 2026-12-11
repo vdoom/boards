@@ -6,7 +6,7 @@ The board is a standard NXP SC16IS752 on SPI, handled by the Linux driver `sc16i
 
 | Developer kit | JetPack | Status | Folder |
 |---|---|---|---|
-| Xavier NX (module P3668 on carrier P3509) | 5.x (L4T r35) | **Tested** on L4T 35.4.1: both ports, loopback, MAVLink to a flight controller | [`jetson/xavier-nx-jp5/`](../../jetson/xavier-nx-jp5/) |
+| Xavier NX (module P3668 on carrier P3509) | 5.x (L4T r35) | **Tested** on L4T 35.4.1: both ports, loopback, MAVLink 2 with ArduPilot 4.6.3 at 115200 through a straight cable | [`jetson/xavier-nx-jp5/`](../../jetson/xavier-nx-jp5/) |
 | Orin Nano / Orin NX (carrier P3768) | 6.x (L4T r36) | Overlay included, **not yet tested on hardware** | [`jetson/orin-jp6/`](../../jetson/orin-jp6/) |
 
 First solder the socket and plug the board in as described in the [README](../../README.md), with the Jetson powered off.

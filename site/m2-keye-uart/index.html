@@ -190,7 +190,7 @@ body { margin: 0; }
       <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
       <button type="button" data-set-lang="uk" aria-pressed="false">УКР</button>
     </div>
-    <a class="btn small" href="{{SHOP_URL}}"><span class="en">Buy</span><span class="uk">Купити</span></a>
+    <a class="btn small" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
   </div>
 </header>
 
@@ -205,7 +205,7 @@ body { margin: 0; }
           <span class="uk">Карта M.2 2230 для слота Key E плати розробника Jetson Orin Nano / Orin NX. Вона перетворює UART слота з 1,8 В на 3,3 В з RTS/CTS і закінчується площадками, пронумерованими як порт TELEM Pixhawk, контакт у контакт. Жодного USB-адаптера, що бовтається на Jetson.</span>
         </p>
         <div class="cta">
-          <a class="btn" href="{{SHOP_URL}}"><span class="en">Buy the card</span><span class="uk">Купити карту</span></a>
+          <a class="btn" href="{{SHOP_URL}}" hidden><span class="en">Buy the card</span><span class="uk">Купити карту</span></a>
           <a class="btn ghost" href="https://github.com/vdoom/boards/tree/main/m2-keye-uart"><span class="en">Documentation</span><span class="uk">Документація</span></a>
         </div>
         <ul class="chips">
@@ -425,8 +425,8 @@ echo hello &gt; /dev/ttyTHS3      # hello comes back</code></pre>
   }
   var saved = null;
   try { saved = localStorage.getItem("site-lang"); } catch (e) {}
-  var nav = (navigator.language || "").toLowerCase();
-  setLang(saved || (nav.indexOf("uk") === 0 ? "uk" : "en"));
+  // English by default; Ukrainian only if the visitor picked it with the switch before.
+  setLang(saved === "uk" ? "uk" : "en");
   document.querySelectorAll("[data-set-lang]").forEach(function (b) {
     b.addEventListener("click", function () { setLang(b.getAttribute("data-set-lang")); });
   });

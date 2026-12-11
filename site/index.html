@@ -130,7 +130,7 @@ footer .wrap { display: grid; gap: 0.35rem; }
           <p class="links">
             <a href="ins10-a3/"><span class="en">Product page</span><span class="uk">Сторінка товару</span></a>
             <a href="https://github.com/vdoom/boards/tree/main/ins10-a3"><span class="en">Docs and source</span><span class="uk">Документація й сирці</span></a>
-            <a class="buy" href="{{SHOP_URL}}"><span class="en">Buy</span><span class="uk">Купити</span></a>
+            <a class="buy" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
           </p>
         </div>
       </article>
@@ -145,7 +145,7 @@ footer .wrap { display: grid; gap: 0.35rem; }
           <p class="links">
             <a href="i42688-a/"><span class="en">Product page</span><span class="uk">Сторінка товару</span></a>
             <a href="https://github.com/vdoom/boards/tree/main/i42688-a"><span class="en">Documentation</span><span class="uk">Документація</span></a>
-            <a class="buy" href="{{SHOP_URL}}"><span class="en">Buy</span><span class="uk">Купити</span></a>
+            <a class="buy" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
           </p>
         </div>
       </article>
@@ -160,7 +160,7 @@ footer .wrap { display: grid; gap: 0.35rem; }
           <p class="links">
             <a href="m2-keye-uart/"><span class="en">Product page</span><span class="uk">Сторінка товару</span></a>
             <a href="https://github.com/vdoom/boards/tree/main/m2-keye-uart"><span class="en">Documentation</span><span class="uk">Документація</span></a>
-            <a class="buy" href="{{SHOP_URL}}"><span class="en">Buy</span><span class="uk">Купити</span></a>
+            <a class="buy" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
           </p>
         </div>
       </article>
@@ -168,14 +168,14 @@ footer .wrap { display: grid; gap: 0.35rem; }
         <a class="shot" href="spi-2uart/" aria-hidden="true" tabindex="-1"><img src="spi-2uart/img/module.webp" alt="" width="1200" height="847" loading="lazy"></a>
         <div class="body">
           <h2><a href="spi-2uart/">SPI-2UART</a></h2>
-          <p class="what"><span class="en">Two extra UARTs for a Jetson developer kit: sits on pins 17–26 of the 40-pin header and adds <code>/dev/ttySC0</code> and <code>/dev/ttySC1</code> on GH 6-pin connectors in Pixhawk TELEM pinout. Driver and installer for the Xavier NX with JetPack 5.</span><span class="uk">Два додаткові UART для плати розробника Jetson: сідає на піни 17–26 40-пінового роз'єму й додає <code>/dev/ttySC0</code> і <code>/dev/ttySC1</code> на роз'ємах GH на 6 контактів у розпіновці TELEM Pixhawk. Драйвер та інсталятор для Xavier NX з JetPack 5.</span></p>
+          <p class="what"><span class="en">Two extra UARTs for a Jetson developer kit: sits on pins 17–26 of the 40-pin header and adds <code>/dev/ttySC0</code> and <code>/dev/ttySC1</code> on GH 6-pin connectors that take a straight 1:1 cable to a Pixhawk TELEM port. Driver and installer for the Xavier NX with JetPack 5.</span><span class="uk">Два додаткові UART для плати розробника Jetson: сідає на піни 17–26 40-пінового роз'єму й додає <code>/dev/ttySC0</code> і <code>/dev/ttySC1</code> на роз'ємах GH на 6 контактів, що з'єднуються з портом TELEM Pixhawk прямим кабелем 1:1. Драйвер та інсталятор для Xavier NX з JetPack 5.</span></p>
           <ul class="chips">
             <li>NXP SC16IS752</li><li>2 × UART · RTS/CTS</li><li>GH 6-pin · TELEM</li><li>Jetson 40-pin</li>
           </ul>
           <p class="links">
             <a href="spi-2uart/"><span class="en">Product page</span><span class="uk">Сторінка товару</span></a>
             <a href="https://github.com/vdoom/boards/tree/main/spi-2uart"><span class="en">Documentation</span><span class="uk">Документація</span></a>
-            <a class="buy" href="{{SHOP_URL}}"><span class="en">Buy</span><span class="uk">Купити</span></a>
+            <a class="buy" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
           </p>
         </div>
       </article>
@@ -204,8 +204,8 @@ footer .wrap { display: grid; gap: 0.35rem; }
   }
   var saved = null;
   try { saved = localStorage.getItem("site-lang"); } catch (e) {}
-  var nav = (navigator.language || "").toLowerCase();
-  setLang(saved || (nav.indexOf("uk") === 0 ? "uk" : "en"));
+  // English by default; Ukrainian only if the visitor picked it with the switch before.
+  setLang(saved === "uk" ? "uk" : "en");
   document.querySelectorAll("[data-set-lang]").forEach(function (b) {
     b.addEventListener("click", function () { setLang(b.getAttribute("data-set-lang")); });
   });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SPI-2UART Board</title>
-<meta name="description" content="SPI-2UART rev A: a small board for the Jetson developer kit's 40-pin header that adds two UARTs (NXP SC16IS752 on SPI) on GH 6-pin connectors in Pixhawk TELEM pinout. Open documentation, driver and installer.">
+<meta name="description" content="SPI-2UART rev A: a small board for the Jetson developer kit's 40-pin header that adds two UARTs (NXP SC16IS752 on SPI) on GH 6-pin connectors that take a straight cable to a Pixhawk TELEM port. Open documentation, driver and installer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -192,7 +192,7 @@ body { margin: 0; }
       <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
       <button type="button" data-set-lang="uk" aria-pressed="false">УКР</button>
     </div>
-    <a class="btn small" href="{{SHOP_URL}}"><span class="en">Buy</span><span class="uk">Купити</span></a>
+    <a class="btn small" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
   </div>
 </header>
 
@@ -203,11 +203,11 @@ body { margin: 0; }
         <p class="eyebrow"><span class="en">SPI → 2 × UART · Jetson 40-pin header</span><span class="uk">SPI → 2 × UART · 40-піновий роз'єм Jetson</span></p>
         <h1><span class="en">Two more serial ports for your Jetson, wired for a flight controller</span><span class="uk">Ще два послідовні порти для Jetson, готові до польотного контролера</span></h1>
         <p class="lede">
-          <span class="en">A small board that sits on pins 17–26 of the Jetson developer kit's 40-pin header and adds <code>/dev/ttySC0</code> and <code>/dev/ttySC1</code>. Each port ends in a GH 6-pin connector wired like a Pixhawk TELEM port: one straight cable to the flight controller.</span>
-          <span class="uk">Невелика плата, що сідає на піни 17–26 40-пінового роз'єму плати розробника Jetson і додає <code>/dev/ttySC0</code> і <code>/dev/ttySC1</code>. Кожен порт виведено на роз'єм GH на 6 контактів із розпіновкою порту TELEM Pixhawk: один прямий кабель до польотного контролера.</span>
+          <span class="en">A small board that sits on pins 17–26 of the Jetson developer kit's 40-pin header and adds <code>/dev/ttySC0</code> and <code>/dev/ttySC1</code>. Each port ends in a GH 6-pin connector that goes to a flight controller's TELEM port with a straight 1:1 cable.</span>
+          <span class="uk">Невелика плата, що сідає на піни 17–26 40-пінового роз'єму плати розробника Jetson і додає <code>/dev/ttySC0</code> і <code>/dev/ttySC1</code>. Кожен порт виведено на роз'єм GH на 6 контактів, який з'єднується з портом TELEM польотного контролера прямим кабелем 1:1.</span>
         </p>
         <div class="cta">
-          <a class="btn" href="{{SHOP_URL}}"><span class="en">Buy the board</span><span class="uk">Купити плату</span></a>
+          <a class="btn" href="{{SHOP_URL}}" hidden><span class="en">Buy the board</span><span class="uk">Купити плату</span></a>
           <a class="btn ghost" href="https://github.com/vdoom/boards/tree/main/spi-2uart"><span class="en">Documentation</span><span class="uk">Документація</span></a>
         </div>
         <ul class="chips">
@@ -222,8 +222,8 @@ body { margin: 0; }
     <div class="wrap figures">
       <div><b>2 × UART</b><span><span class="en"><code>ttySC0</code> and <code>ttySC1</code>, with RTS/CTS</span><span class="uk"><code>ttySC0</code> і <code>ttySC1</code>, з RTS/CTS</span></span></div>
       <div><b><span class="en">921600 baud</span><span class="uk">921600 бод</span></b><span><span class="en">highest rate; 64-byte FIFOs</span><span class="uk">найвища швидкість; FIFO по 64 байти</span></span></div>
-      <div><b>TELEM 2–6</b><span><span class="en">GH connectors in Pixhawk pin order</span><span class="uk">роз'єми GH у порядку контактів Pixhawk</span></span></div>
-      <div><b>Xavier NX · JP5</b><span><span class="en">tested, with a flight controller</span><span class="uk">перевірено, з польотним контролером</span></span></div>
+      <div><b>GH 1:1</b><span><span class="en">straight cable to a TELEM port</span><span class="uk">прямий кабель до порту TELEM</span></span></div>
+      <div><b>Xavier NX · JP5</b><span><span class="en">tested with ArduPilot at 115200</span><span class="uk">перевірено з ArduPilot на 115200</span></span></div>
     </div>
   </section>
 
@@ -232,7 +232,7 @@ body { margin: 0; }
       <div class="head">
         <p class="eyebrow"><span class="en">The board</span><span class="uk">Плата</span></p>
         <h2><span class="en">A dual UART on the header's spare SPI bus</span><span class="uk">Подвійний UART на вільній шині SPI роз'єму</span></h2>
-        <p><span class="en">The 40-pin header of a Jetson developer kit carries an SPI bus that is usually unused. This board puts an NXP SC16IS752 on it and brings both of its UARTs out to connectors that take a standard flight-controller cable. The Jetson's own UARTs and USB ports stay free.</span><span class="uk">На 40-піновому роз'ємі плати розробника Jetson є шина SPI, яка зазвичай вільна. Ця плата ставить на неї NXP SC16IS752 і виводить обидва його UART на роз'єми під стандартний кабель польотного контролера. Власні UART і USB-порти Jetson лишаються вільними.</span></p>
+        <p><span class="en">The 40-pin header of a Jetson developer kit carries an SPI bus that is usually unused. This board puts an NXP SC16IS752 on it and brings both of its UARTs out to GH connectors for a straight cable to the flight controller. The Jetson's own UARTs and USB ports stay free.</span><span class="uk">На 40-піновому роз'ємі плати розробника Jetson є шина SPI, яка зазвичай вільна. Ця плата ставить на неї NXP SC16IS752 і виводить обидва його UART на роз'єми GH під прямий кабель до польотного контролера. Власні UART і USB-порти Jetson лишаються вільними.</span></p>
       </div>
       <figure>
         <img class="shot en" src="img/connectors-en.png" width="1995" height="934" alt="SPI-2UART top view: connector J3 on the left edge is UART B, /dev/ttySC1, with pin 1 at the top; connector J2 on the right edge is UART A, /dev/ttySC0, with pin 1 at the bottom. Pins 1 to 6: not connected, RX, TX, RTS, CTS, GND">
@@ -242,7 +242,7 @@ body { margin: 0; }
       <div class="split" style="margin-top:2rem">
         <div class="table-wrap">
           <table>
-            <thead><tr><th><span class="en">GH pin</span><span class="uk">Контакт GH</span></th><th><span class="en">Signal</span><span class="uk">Сигнал</span></th><th><span class="en">Pixhawk TELEM pin</span><span class="uk">Контакт TELEM Pixhawk</span></th></tr></thead>
+            <thead><tr><th><span class="en">GH pin</span><span class="uk">Контакт GH</span></th><th><span class="en">Signal</span><span class="uk">Сигнал</span></th><th><span class="en">TELEM pin, straight cable</span><span class="uk">Контакт TELEM, прямий кабель</span></th></tr></thead>
             <tbody>
               <tr><td class="num">1</td><td><span class="en">not connected</span><span class="uk">не підключений</span></td><td><span class="en">1, +5 V from the flight controller: not used</span><span class="uk">1, +5 В від польотного контролера: не використовується</span></td></tr>
               <tr><td class="num">2</td><td class="pin">RX</td><td><span class="en">2, FC TX</span><span class="uk">2, TX контролера</span></td></tr>
@@ -257,13 +257,18 @@ body { margin: 0; }
         <div>
           <h3><span class="en">On the board</span><span class="uk">На платі</span></h3>
           <ul class="ticks" style="margin-top:1rem">
-            <li><span class="en">Tested on a Jetson Xavier NX developer kit with JetPack 5: both ports, and MAVLink to a flight controller.</span><span class="uk">Перевірено на Jetson Xavier NX devkit з JetPack 5: обидва порти й MAVLink із польотним контролером.</span></li>
+            <li><span class="en">Tested on a Jetson Xavier NX developer kit with JetPack 5: both ports talk MAVLink 2 with ArduPilot 4.6.3 at 115200 baud through a straight cable.</span><span class="uk">Перевірено на Jetson Xavier NX devkit з JetPack 5: обидва порти обмінюються MAVLink 2 з ArduPilot 4.6.3 на 115200 бод через прямий кабель.</span></li>
             <li><span class="en">NXP SC16IS752: two UARTs with 64-byte FIFOs and hardware RTS/CTS, clocked by a 14.7456 MHz crystal for standard rates up to 921600 baud.</span><span class="uk">NXP SC16IS752: два UART з FIFO по 64 байти й апаратними RTS/CTS, тактування від кварцу 14,7456 МГц — стандартні швидкості до 921600 бод.</span></li>
             <li><span class="en">The interrupt reaches pin 18 through a push-pull buffer, so it works through the developer kit's auto-direction level shifters.</span><span class="uk">Переривання йде на пін 18 через push-pull буфер, тож проходить крізь level shifter'и devkit'а з автонапрямком.</span></li>
             <li><span class="en">SRV05-4 ESD protection on every UART line, wired so that a powered flight controller does not feed the board through it while the Jetson is off.</span><span class="uk">Захист від ESD SRV05-4 на кожній лінії UART, увімкнений так, що працюючий польотний контролер не живить через нього плату, коли Jetson вимкнений.</span></li>
             <li><span class="en">Powered from header pin 17 (3.3 V); a red LED shows power.</span><span class="uk">Живлення від піна 17 роз'єму (3,3 В); червоний світлодіод показує живлення.</span></li>
           </ul>
         </div>
+      </div>
+      <div class="warn" role="note">
+        <h3><span class="en">Use a straight cable, not the flight controller's stock one</span><span class="uk">Потрібен прямий кабель, а не штатний кабель контролера</span></h3>
+        <p><span class="en">J2 and J3 have the device-side pinout: pin 2 is the board's RX, pin 3 its TX. The GH cable in the flight controller's box crosses RX and TX (and possibly RTS and CTS). With it, the board receives nothing, and the two TX outputs are wired to each other.</span><span class="uk">J2 і J3 мають розпіновку з боку пристрою: контакт 2 — RX плати, контакт 3 — її TX. Кабель GH з коробки польотного контролера перехрещує RX і TX (а можливо, і RTS та CTS). З ним плата нічого не приймає, а два виходи TX з'єднано один з одним.</span></p>
+        <p><span class="en">Use a straight 1:1 cable: with both plugs side by side and the same way up, the wire colours run in the same order. Or re-pin one end of the stock cable: swap wires 2 and 3, and 4 and 5 if those are crossed too. Tested this way with ArduPilot 4.6.3: both ports, MAVLink 2 at 115200 baud.</span><span class="uk">Візьміть прямий кабель 1:1: якщо покласти обидва штекери поруч однаково орієнтованими, кольори дротів ідуть в одному порядку. Або перепінуйте один кінець штатного кабелю: поміняйте місцями дроти 2 і 3, і 4 та 5, якщо вони теж перехрещені. Так перевірено з ArduPilot 4.6.3: обидва порти, MAVLink 2 на 115200 бод.</span></p>
       </div>
     </div>
   </section>
@@ -306,7 +311,7 @@ body { margin: 0; }
           <li><span class="en">On the Jetson, get the documentation folder and install the build tools.</span><span class="uk">На Jetson завантажте теку документації й поставте інструменти збирання.</span></li>
           <li><span class="en">Run the installer: it builds the module, merges the overlay onto the device tree you boot now and adds a boot entry. The previous entry stays as a fallback.</span><span class="uk">Запустіть інсталятор: він збирає модуль, накладає оверлей на ваше поточне дерево пристроїв і додає пункт завантаження. Попередній пункт лишається запасним.</span></li>
           <li><span class="en">Reboot and run the self-test: both ports pass a 4 KiB loopback.</span><span class="uk">Перезавантажтеся й запустіть самоперевірку: обидва порти проходять тест петлею на 4 КіБ.</span></li>
-          <li><span class="en">Connect the flight controller and run mavlink-router, MAVROS or MAVSDK on <code>/dev/ttySC0</code>.</span><span class="uk">Під'єднайте польотний контролер і запустіть mavlink-router, MAVROS або MAVSDK на <code>/dev/ttySC0</code>.</span></li>
+          <li><span class="en">Connect the flight controller with a straight cable (not its stock crossed one) and run mavlink-router, MAVROS or MAVSDK on <code>/dev/ttySC0</code>.</span><span class="uk">Під'єднайте польотний контролер прямим кабелем (не його штатним перехрещеним) і запустіть mavlink-router, MAVROS або MAVSDK на <code>/dev/ttySC0</code>.</span></li>
         </ol>
         <div>
           <pre><code>git clone --depth 1 https://github.com/vdoom/boards.git
@@ -339,11 +344,11 @@ sudo python3 selftest.py loopback /dev/ttySC1 -i</code></pre>
       <div class="table-wrap">
         <table>
           <tbody>
-            <tr><th scope="row"><span class="en">Host</span><span class="uk">Хост</span></th><td><span class="en">Jetson developer kit with the 40-pin header J12. Tested: Xavier NX (P3668 on P3509), JetPack 5, L4T 35.4.1. Same pins on the Orin Nano / Orin NX developer kit (P3768), JetPack 6: not yet tested</span><span class="uk">Плата розробника Jetson із 40-піновим роз'ємом J12. Перевірено: Xavier NX (P3668 на P3509), JetPack 5, L4T 35.4.1. Ті самі піни на Orin Nano / Orin NX devkit (P3768), JetPack 6: ще не перевірено</span></td></tr>
+            <tr><th scope="row"><span class="en">Host</span><span class="uk">Хост</span></th><td><span class="en">Jetson developer kit with the 40-pin header J12. Tested: Xavier NX (P3668 on P3509), JetPack 5, L4T 35.4.1, both ports with ArduPilot 4.6.3 at 115200 baud. Same pins on the Orin Nano / Orin NX developer kit (P3768), JetPack 6: not yet tested</span><span class="uk">Плата розробника Jetson із 40-піновим роз'ємом J12. Перевірено: Xavier NX (P3668 на P3509), JetPack 5, L4T 35.4.1, обидва порти з ArduPilot 4.6.3 на 115200 бод. Ті самі піни на Orin Nano / Orin NX devkit (P3768), JetPack 6: ще не перевірено</span></td></tr>
             <tr><th scope="row"><span class="en">Chip</span><span class="uk">Мікросхема</span></th><td><span class="en">NXP SC16IS752: 2 × UART, 64-byte FIFOs, hardware RTS/CTS; Linux driver <code>sc16is7xx</code></span><span class="uk">NXP SC16IS752: 2 × UART, FIFO по 64 байти, апаратні RTS/CTS; драйвер Linux <code>sc16is7xx</code></span></td></tr>
-            <tr><th scope="row"><span class="en">Speed</span><span class="uk">Швидкість</span></th><td><span class="en">Standard rates up to 921600 baud (14.7456 MHz crystal). Both ports share a 4 MHz SPI link: without flow control, stay at or below 460800 baud; for 921600, use RTS/CTS</span><span class="uk">Стандартні швидкості до 921600 бод (кварц 14,7456 МГц). Обидва порти ділять SPI на 4 МГц: без керування потоком не вище 460800 бод; для 921600 використовуйте RTS/CTS</span></td></tr>
+            <tr><th scope="row"><span class="en">Speed</span><span class="uk">Швидкість</span></th><td><span class="en">Standard rates up to 921600 baud (14.7456 MHz crystal); tested at 115200. Both ports share a 4 MHz SPI link: without flow control, stay at or below 460800 baud; for 921600, use RTS/CTS</span><span class="uk">Стандартні швидкості до 921600 бод (кварц 14,7456 МГц); перевірено на 115200. Обидва порти ділять SPI на 4 МГц: без керування потоком не вище 460800 бод; для 921600 використовуйте RTS/CTS</span></td></tr>
             <tr><th scope="row"><span class="en">Jetson side</span><span class="uk">Бік Jetson</span></th><td><span class="en">2×5 female socket, 2.54 mm, on J12 pins 17–26: 3.3 V (17), GND (20, 25), SPI1 MOSI / MISO / SCK / CS0 (19, 21, 23, 24), interrupt on pin 18 (PY.03)</span><span class="uk">Гніздо 2×5, 2,54 мм, на піни 17–26 J12: 3,3 В (17), GND (20, 25), SPI1 MOSI / MISO / SCK / CS0 (19, 21, 23, 24), переривання на піні 18 (PY.03)</span></td></tr>
-            <tr><th scope="row"><span class="en">Ports</span><span class="uk">Порти</span></th><td><span class="en">2 × GH 1.25 mm 6-pin, horizontal: J2 = <code>/dev/ttySC0</code>, J3 = <code>/dev/ttySC1</code>; RX, TX, RTS, CTS, GND on pins 2–6 as on Pixhawk TELEM; pin 1 not connected</span><span class="uk">2 × GH 1,25 мм на 6 контактів, горизонтальні: J2 = <code>/dev/ttySC0</code>, J3 = <code>/dev/ttySC1</code>; RX, TX, RTS, CTS, GND на контактах 2–6, як у TELEM Pixhawk; контакт 1 не підключено</span></td></tr>
+            <tr><th scope="row"><span class="en">Ports</span><span class="uk">Порти</span></th><td><span class="en">2 × GH 1.25 mm 6-pin, horizontal: J2 = <code>/dev/ttySC0</code>, J3 = <code>/dev/ttySC1</code>; device-side TELEM pinout (RX 2, TX 3, RTS 4, CTS 5, GND 6), straight 1:1 cable to the flight controller; pin 1 not connected</span><span class="uk">2 × GH 1,25 мм на 6 контактів, горизонтальні: J2 = <code>/dev/ttySC0</code>, J3 = <code>/dev/ttySC1</code>; розпіновка TELEM з боку пристрою (RX 2, TX 3, RTS 4, CTS 5, GND 6), прямий кабель 1:1 до польотного контролера; контакт 1 не підключено</span></td></tr>
             <tr><th scope="row"><span class="en">Levels</span><span class="uk">Рівні</span></th><td><span class="en">3.3 V</span><span class="uk">3,3 В</span></td></tr>
             <tr><th scope="row"><span class="en">Protection</span><span class="uk">Захист</span></th><td><span class="en">SRV05-4 ESD on every UART line; 10 kΩ pull-up on each RX; push-pull interrupt line</span><span class="uk">ESD SRV05-4 на кожній лінії UART; підтяжка 10 кОм на кожному RX; push-pull лінія переривання</span></td></tr>
             <tr><th scope="row"><span class="en">Power</span><span class="uk">Живлення</span></th><td><span class="en">3.3 V from header pin 17; red power LED</span><span class="uk">3,3 В з піна 17 роз'єму; червоний світлодіод живлення</span></td></tr>
@@ -370,7 +375,7 @@ sudo python3 selftest.py loopback /dev/ttySC1 -i</code></pre>
         <ul class="ticks" style="margin-top:1rem">
           <li><span class="en">A Jetson developer kit with the 40-pin header J12: Xavier NX with JetPack 5 (tested), or Orin Nano / Orin NX with JetPack 6 (not yet tested)</span><span class="uk">Плата розробника Jetson із 40-піновим роз'ємом J12: Xavier NX з JetPack 5 (перевірено) або Orin Nano / Orin NX з JetPack 6 (ще не перевірено)</span></li>
           <li><span class="en">A soldering iron for the socket</span><span class="uk">Паяльник для гнізда</span></li>
-          <li><span class="en">A GH 1.25 mm 6-pin cable per port, as used for Pixhawk TELEM ports</span><span class="uk">Кабель GH 1,25 мм на 6 контактів на кожен порт, як для портів TELEM Pixhawk</span></li>
+          <li><span class="en">A straight (1:1) GH 1.25 mm 6-pin cable per port, or the flight controller's stock cable with one end re-pinned</span><span class="uk">Прямий (1:1) кабель GH 1,25 мм на 6 контактів на кожен порт або штатний кабель контролера з перепінованим одним кінцем</span></li>
         </ul>
       </div>
     </div>
@@ -403,12 +408,16 @@ sudo python3 selftest.py loopback /dev/ttySC1 -i</code></pre>
         <p><span class="en">It is tested on the Jetson Xavier NX developer kit with JetPack 5, where an installer does the whole setup. The Orin Nano / Orin NX developer kit has the same pins on its header, and the documentation includes a JetPack 6 overlay and steps, but that combination has not been tested on hardware yet. Other carrier boards need SPI on pins 19, 21, 23, 24 and a free GPIO on pin 18 of a Jetson-style 40-pin header.</span><span class="uk">Її перевірено на Jetson Xavier NX devkit з JetPack 5, де все налаштовує інсталятор. У Orin Nano / Orin NX devkit на роз'ємі ті самі піни, і в документації є оверлей і кроки для JetPack 6, але на залізі цю комбінацію ще не перевіряли. Іншим платам-носіям потрібні SPI на пінах 19, 21, 23, 24 і вільний GPIO на піні 18 40-пінового роз'єму, як у Jetson.</span></p>
       </details>
       <details>
+        <summary><span class="en">Can I use the cable that came with my flight controller?</span><span class="uk">Чи підійде кабель, що був із польотним контролером?</span></summary>
+        <p><span class="en">Not as it is: it crosses RX and TX, and this board's connectors expect a straight cable. With the stock cable the board receives nothing, and the two TX outputs drive each other. Swap wires 2 and 3 (and 4 and 5 if those are crossed too) at one end, or use a straight 1:1 GH cable.</span><span class="uk">Як є — ні: він перехрещує RX і TX, а роз'єми цієї плати розраховані на прямий кабель. Зі штатним кабелем плата нічого не приймає, а два виходи TX працюють один проти одного. Поміняйте місцями дроти 2 і 3 (і 4 та 5, якщо вони теж перехрещені) на одному кінці або візьміть прямий кабель GH 1:1.</span></p>
+      </details>
+      <details>
         <summary><span class="en">Why not a USB-to-UART adapter?</span><span class="uk">Чому не USB-UART адаптер?</span></summary>
         <p><span class="en">The board sits on the header with nothing hanging off a USB port to shake loose on a drone, the port names never change, and RTS/CTS go all the way to the flight controller. The USB ports stay free for cameras and radios.</span><span class="uk">Плата сидить на роз'ємі, і на дроні нічому випадати з USB-порту, назви портів не змінюються, а RTS/CTS доходять до польотного контролера. USB-порти лишаються вільними для камер і радіо.</span></p>
       </details>
       <details>
         <summary><span class="en">Do I need RTS and CTS?</span><span class="uk">Чи потрібні RTS і CTS?</span></summary>
-        <p><span class="en">Not up to 460800 baud. Both ports share a 4 MHz SPI link to the Jetson, so at 921600 baud wire RTS/CTS and turn flow control on at both ends, so that neither side overruns the 64-byte FIFOs.</span><span class="uk">До 460800 бод — ні. Обидва порти ділять SPI на 4 МГц до Jetson, тож на 921600 бод під'єднайте RTS/CTS і ввімкніть керування потоком з обох боків, щоб жоден бік не переповнював FIFO на 64 байти.</span></p>
+        <p><span class="en">Not up to 460800 baud; tested so far at 115200. Both ports share a 4 MHz SPI link to the Jetson, so at 921600 baud wire RTS/CTS and turn flow control on at both ends, so that neither side overruns the 64-byte FIFOs.</span><span class="uk">До 460800 бод — ні; поки що перевірено на 115200. Обидва порти ділять SPI на 4 МГц до Jetson, тож на 921600 бод під'єднайте RTS/CTS і ввімкніть керування потоком з обох боків, щоб жоден бік не переповнював FIFO на 64 байти.</span></p>
       </details>
       <details>
         <summary><span class="en">Can I still use the other header pins?</span><span class="uk">Чи можна користуватися іншими пінами роз'єму?</span></summary>
@@ -416,7 +425,7 @@ sudo python3 selftest.py loopback /dev/ttySC1 -i</code></pre>
       </details>
       <details>
         <summary><span class="en">Is it safe for my project?</span><span class="uk">Чи безпечна вона для мого проєкту?</span></summary>
-        <p><span class="en">SPI-2UART is a development board for makers and engineers. It is not certified for aviation, medical, automotive or other safety-critical use. Plug it in and take it off only with the Jetson off, use 3.3 V signals only on the connectors, and keep in mind that it is sensitive to static electricity.</span><span class="uk">SPI-2UART — плата для розробників і мейкерів. Вона не сертифікована для авіації, медицини, автомобілів чи інших відповідальних застосувань. Встановлюйте й знімайте її лише при вимкненому Jetson, подавайте на роз'єми лише сигнали 3,3 В і пам'ятайте, що вона чутлива до статичної електрики.</span></p>
+        <p><span class="en">SPI-2UART is a development board for makers and engineers. It is not certified for aviation, medical, automotive or other safety-critical use. Plug it in and take it off only with the Jetson off, use 3.3 V signals and a straight cable only on the connectors, and keep in mind that it is sensitive to static electricity.</span><span class="uk">SPI-2UART — плата для розробників і мейкерів. Вона не сертифікована для авіації, медицини, автомобілів чи інших відповідальних застосувань. Встановлюйте й знімайте її лише при вимкненому Jetson, подавайте на роз'єми лише сигнали 3,3 В і лише прямим кабелем і пам'ятайте, що вона чутлива до статичної електрики.</span></p>
       </details>
     </div>
   </section>
@@ -444,8 +453,8 @@ sudo python3 selftest.py loopback /dev/ttySC1 -i</code></pre>
   }
   var saved = null;
   try { saved = localStorage.getItem("site-lang"); } catch (e) {}
-  var nav = (navigator.language || "").toLowerCase();
-  setLang(saved || (nav.indexOf("uk") === 0 ? "uk" : "en"));
+  // English by default; Ukrainian only if the visitor picked it with the switch before.
+  setLang(saved === "uk" ? "uk" : "en");
   document.querySelectorAll("[data-set-lang]").forEach(function (b) {
     b.addEventListener("click", function () { setLang(b.getAttribute("data-set-lang")); });
   });

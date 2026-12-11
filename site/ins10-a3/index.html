@@ -228,7 +228,7 @@ body { margin: 0; }
       <button type="button" id="lang-en" data-set-lang="en" aria-pressed="true">EN</button>
       <button type="button" id="lang-uk" data-set-lang="uk" aria-pressed="false">УКР</button>
     </div>
-    <a class="btn small" href="{{SHOP_URL}}"><span class="en">Buy</span><span class="uk">Купити</span></a>
+    <a class="btn small" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
   </div>
 </header>
 
@@ -243,7 +243,7 @@ body { margin: 0; }
           <span class="uk">Плата 22,5 × 13,2 мм з 6-осьовим IMU, магнітометром і барометром, тактована рівно на 512 Гц. Припаяйте 8 дротів до Pico, скопіюйте на нього безкоштовну прошивку і покроково відкалібруйте в INS10 Studio.</span>
         </p>
         <div class="cta">
-          <a class="btn" href="{{SHOP_URL}}"><span class="en">Buy the module</span><span class="uk">Купити модуль</span></a>
+          <a class="btn" href="{{SHOP_URL}}" hidden><span class="en">Buy the module</span><span class="uk">Купити модуль</span></a>
           <a class="btn ghost" href="https://github.com/vdoom/boards/tree/main/ins10-a3"><span class="en">Read the guide</span><span class="uk">Читати посібник</span></a>
         </div>
         <ul class="chips">
@@ -545,8 +545,8 @@ with serial.Serial("COM5", 115200, timeout=1) as port:
   }
   var saved = null;
   try { saved = localStorage.getItem("site-lang"); } catch (e) {}
-  var nav = (navigator.language || "").toLowerCase();
-  setLang(saved || (nav.indexOf("uk") === 0 ? "uk" : "en"));
+  // English by default; Ukrainian only if the visitor picked it with the switch before.
+  setLang(saved === "uk" ? "uk" : "en");
   document.querySelectorAll("[data-set-lang]").forEach(function (b) {
     b.addEventListener("click", function () { setLang(b.getAttribute("data-set-lang")); });
   });
