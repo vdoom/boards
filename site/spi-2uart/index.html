@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPI-2UART Board</title>
+<meta name="description" content="SPI-2UART rev A: a small board for the Jetson developer kit's 40-pin header that adds two UARTs (NXP SC16IS752 on SPI) on GH 6-pin connectors in Pixhawk TELEM pinout. Open documentation, driver and installer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Same printed-circuit datasheet look as the other product pages (../m2-keye-uart/ and the
+   rest): faintly green paper, soldermask green and gold as accents, and a red warning colour
+   for the things that can damage the Jetson. Pictures with words come in -en and -uk files;
+   the .en / .uk classes show the one for the chosen language. */
+:root {
+  --paper: #f4f7f3;
+  --panel: #ffffff;
+  --ink: #15211b;
+  --muted: #566359;
+  --line: #d3ddd5;
+  --mask: #1d5a39;
+  --mask-ink: #ffffff;
+  --gold: #8a6416;
+  --gold-fill: #e2b84a;
+  --code-bg: #e9efe9;
+  --warn: #b3261e;
+  --warn-bg: #fbeceb;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --step--1: 0.86rem;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: 1.6rem;
+  --step-3: clamp(1.9rem, 1.2rem + 2.6vw, 3rem);
+  --wrap: 72rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #101814; --panel: #16211b; --ink: #e4ece6; --muted: #9aaba0; --line: #283730;
+    --mask: #e2b84a; --mask-ink: #1a1405; --gold: #e8c262; --gold-fill: #e2b84a; --code-bg: #1b2822;
+    --warn: #ff8a80; --warn-bg: #2a1716;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #101814; --panel: #16211b; --ink: #e4ece6; --muted: #9aaba0; --line: #283730;
+  --mask: #e2b84a; --mask-ink: #1a1405; --gold: #e8c262; --gold-fill: #e2b84a; --code-bg: #1b2822;
+  --warn: #ff8a80; --warn-bg: #2a1716;
+  color-scheme: dark;
+}
+:root[data-lang="uk"] .en { display: none !important; }
+:root:not([data-lang="uk"]) .uk { display: none !important; }
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--step-0); line-height: 1.6; }
+a { color: var(--gold); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--gold-fill); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: var(--step-2); font-weight: 600; }
+h3 { font-size: var(--step-1); font-weight: 600; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+img { max-width: 100%; height: auto; display: block; }
+
+.wrap {
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Header */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.top .wrap { display: flex; align-items: center; gap: 1rem; padding-block: 0.6rem; flex-wrap: wrap; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: 0.04em; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+.brand .pad { width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 0.22rem solid var(--gold-fill); background: var(--paper); }
+.nav { display: flex; gap: 1.1rem; flex-wrap: wrap; margin-left: auto; font-size: var(--step--1); }
+.nav a { color: var(--muted); text-decoration: none; }
+.nav a:hover { color: var(--ink); }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.lang button { font: 500 var(--step--1) var(--font-mono); padding: 0.25rem 0.6rem; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: var(--font-display); font-weight: 600; letter-spacing: 0.02em;
+  padding: 0.7rem 1.2rem; border-radius: 6px; text-decoration: none;
+  background: var(--mask); color: var(--mask-ink); border: 1px solid var(--mask);
+}
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.small { padding: 0.4rem 0.8rem; font-size: var(--step--1); }
+
+/* Hero */
+.hero { padding-block: 3rem 2rem; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+.eyebrow { font-family: var(--font-mono); font-size: var(--step--1); color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; }
+.hero h1 { font-size: var(--step-3); font-weight: 700; margin-top: 0.6rem; }
+.hero .lede { margin-top: 1rem; font-size: var(--step-1); color: var(--muted); max-width: 36rem; }
+.hero .cta { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.6rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.6rem; padding: 0; list-style: none; }
+.chips li { font-family: var(--font-mono); font-size: var(--step--1); border: 1px solid var(--line); border-radius: 4px; padding: 0.15rem 0.5rem; color: var(--muted); }
+.hero figure { margin: 0; }
+.hero figure img { max-width: 34rem; margin-inline: auto; width: 100%; }
+.hero figcaption { font-size: var(--step--1); color: var(--muted); margin-top: 0.4rem; text-align: right; }
+
+/* Key figures under the hero */
+.hero .wrap.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 2.2rem; align-items: start; }
+.figures div { border-top: 3px solid var(--gold-fill); padding-top: 0.6rem; min-width: 0; }
+.figures b { display: block; font-family: var(--font-mono); font-weight: 500; font-size: var(--step-1); font-variant-numeric: tabular-nums; }
+.figures span { font-size: var(--step--1); color: var(--muted); }
+
+/* Sections */
+section.block { padding-block: 3rem; border-top: 1px solid var(--line); }
+.block .head { display: grid; gap: 0.6rem; max-width: 44rem; margin-bottom: 1.8rem; }
+.block .head p { color: var(--muted); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.split > * { min-width: 0; }
+.shot { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #ffffff; }
+figure { margin: 0; }
+figure.wide { margin-block: 1.6rem 0; }
+figcaption { font-size: var(--step--1); color: var(--muted); margin-top: 0.5rem; }
+.warn { border-left: 4px solid var(--warn); background: var(--warn-bg); border-radius: 0 6px 6px 0; padding: 1rem 1.2rem; display: grid; gap: 0.6rem; margin-top: 1.6rem; }
+.warn h3 { color: var(--warn); }
+.warn p { max-width: 46rem; }
+ol.steps { padding-left: 1.4rem; margin: 0; display: grid; gap: 0.7rem; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--gold); }
+
+ul.ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+ul.ticks li { padding-left: 1.4rem; position: relative; }
+ul.ticks li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 0.55rem; height: 0.55rem; border-radius: 50%; border: 2px solid var(--gold-fill); }
+
+pre { margin: 0; background: var(--code-bg); border-radius: 6px; padding: 0.9rem 1rem; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.06em; }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.pin { font-family: var(--font-mono); font-weight: 500; white-space: nowrap; }
+.note { font-size: var(--step--1); color: var(--muted); margin-top: 0.8rem; }
+
+.box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+
+details { border-bottom: 1px solid var(--line); padding-block: 0.8rem; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin-top: 0.5rem; color: var(--muted); max-width: 46rem; }
+
+.docs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.docs a { display: grid; gap: 0.3rem; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); text-decoration: none; }
+.docs a:hover { border-color: var(--gold-fill); }
+.docs b { font-family: var(--font-display); font-weight: 600; }
+.docs span { font-size: var(--step--1); color: var(--muted); }
+
+footer { border-top: 1px solid var(--line); padding-block: 2rem 3rem; font-size: var(--step--1); color: var(--muted); }
+footer .wrap { display: grid; gap: 0.8rem; }
+.selectable { user-select: all; font-family: var(--font-mono); color: var(--ink); }
+
+@media (max-width: 860px) {
+  .hero .wrap, .split, .box { grid-template-columns: minmax(0, 1fr); }
+  .hero .wrap.figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .docs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav { display: none; }
+}
+@media (max-width: 480px) {
+  .docs { grid-template-columns: minmax(0, 1fr); }
+}
+/* Base reset for a standalone page. */
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="pad" aria-hidden="true"></span>SPI-2UART</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#board"><span class="en">Board</span><span class="uk">Плата</span></a>
+      <a href="#fit"><span class="en">Fitting</span><span class="uk">Встановлення</span></a>
+      <a href="#jetson">Jetson</a>
+      <a href="#specs"><span class="en">Specs</span><span class="uk">Характеристики</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language / Мова">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="uk" aria-pressed="false">УКР</button>
+    </div>
+    <a class="btn small" href="{{SHOP_URL}}"><span class="en">Buy</span><span class="uk">Купити</span></a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow"><span class="en">SPI → 2 × UART · Jetson 40-pin header</span><span class="uk">SPI → 2 × UART · 40-піновий роз'єм Jetson</span></p>
+        <h1><span class="en">Two more serial ports for your Jetson, wired for a flight controller</span><span class="uk">Ще два послідовні порти для Jetson, готові до польотного контролера</span></h1>
+        <p class="lede">
+          <span class="en">A small board that sits on pins 17–26 of the Jetson developer kit's 40-pin header and adds <code>/dev/ttySC0</code> and <code>/dev/ttySC1</code>. Each port ends in a GH 6-pin connector wired like a Pixhawk TELEM port: one straight cable to the flight controller.</span>
+          <span class="uk">Невелика плата, що сідає на піни 17–26 40-пінового роз'єму плати розробника Jetson і додає <code>/dev/ttySC0</code> і <code>/dev/ttySC1</code>. Кожен порт виведено на роз'єм GH на 6 контактів із розпіновкою порту TELEM Pixhawk: один прямий кабель до польотного контролера.</span>
+        </p>
+        <div class="cta">
+          <a class="btn" href="{{SHOP_URL}}"><span class="en">Buy the board</span><span class="uk">Купити плату</span></a>
+          <a class="btn ghost" href="https://github.com/vdoom/boards/tree/main/spi-2uart"><span class="en">Documentation</span><span class="uk">Документація</span></a>
+        </div>
+        <ul class="chips">
+          <li>NXP SC16IS752</li><li>2 × UART · RTS/CTS</li><li>GH 6-pin · TELEM</li><li>J12 pins 17–26</li>
+        </ul>
+      </div>
+      <figure>
+        <img src="img/module.webp" width="1200" height="847" alt="SPI-2UART rev A, 3D render: a small green board with the SC16IS752 chip in the middle, a crystal, a row of ten header holes along the top edge and a white GH 6-pin connector at each side edge">
+        <figcaption><span class="en">3D render of the rev A board</span><span class="uk">3D-рендер плати rev A</span></figcaption>
+      </figure>
+    </div>
+    <div class="wrap figures">
+      <div><b>2 × UART</b><span><span class="en"><code>ttySC0</code> and <code>ttySC1</code>, with RTS/CTS</span><span class="uk"><code>ttySC0</code> і <code>ttySC1</code>, з RTS/CTS</span></span></div>
+      <div><b><span class="en">921600 baud</span><span class="uk">921600 бод</span></b><span><span class="en">highest rate; 64-byte FIFOs</span><span class="uk">найвища швидкість; FIFO по 64 байти</span></span></div>
+      <div><b>TELEM 2–6</b><span><span class="en">GH connectors in Pixhawk pin order</span><span class="uk">роз'єми GH у порядку контактів Pixhawk</span></span></div>
+      <div><b>Xavier NX · JP5</b><span><span class="en">tested, with a flight controller</span><span class="uk">перевірено, з польотним контролером</span></span></div>
+    </div>
+  </section>
+
+  <section class="block" id="board">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow"><span class="en">The board</span><span class="uk">Плата</span></p>
+        <h2><span class="en">A dual UART on the header's spare SPI bus</span><span class="uk">Подвійний UART на вільній шині SPI роз'єму</span></h2>
+        <p><span class="en">The 40-pin header of a Jetson developer kit carries an SPI bus that is usually unused. This board puts an NXP SC16IS752 on it and brings both of its UARTs out to connectors that take a standard flight-controller cable. The Jetson's own UARTs and USB ports stay free.</span><span class="uk">На 40-піновому роз'ємі плати розробника Jetson є шина SPI, яка зазвичай вільна. Ця плата ставить на неї NXP SC16IS752 і виводить обидва його UART на роз'єми під стандартний кабель польотного контролера. Власні UART і USB-порти Jetson лишаються вільними.</span></p>
+      </div>
+      <figure>
+        <img class="shot en" src="img/connectors-en.png" width="1995" height="934" alt="SPI-2UART top view: connector J3 on the left edge is UART B, /dev/ttySC1, with pin 1 at the top; connector J2 on the right edge is UART A, /dev/ttySC0, with pin 1 at the bottom. Pins 1 to 6: not connected, RX, TX, RTS, CTS, GND">
+        <img class="shot uk" src="img/connectors-uk.png" width="1995" height="934" alt="SPI-2UART, вигляд згори: роз'єм J3 на лівому краю — UART B, /dev/ttySC1, контакт 1 зверху; роз'єм J2 на правому краю — UART A, /dev/ttySC0, контакт 1 знизу. Контакти 1–6: не підключений, RX, TX, RTS, CTS, GND">
+        <figcaption><span class="en">Top view. Both connectors have the same pinout but face opposite ways, so pin 1 of J2 is at the bottom and pin 1 of J3 at the top. Pin 6 (GND) beeps to the connector's metal tabs.</span><span class="uk">Вигляд згори. Розпіновка в обох роз'ємів однакова, але дивляться вони в протилежні боки, тож контакт 1 у J2 знизу, а в J3 — зверху. Контакт 6 (GND) дзвониться на металеві вушка роз'єму.</span></figcaption>
+      </figure>
+      <div class="split" style="margin-top:2rem">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th><span class="en">GH pin</span><span class="uk">Контакт GH</span></th><th><span class="en">Signal</span><span class="uk">Сигнал</span></th><th><span class="en">Pixhawk TELEM pin</span><span class="uk">Контакт TELEM Pixhawk</span></th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td><span class="en">not connected</span><span class="uk">не підключений</span></td><td><span class="en">1, +5 V from the flight controller: not used</span><span class="uk">1, +5 В від польотного контролера: не використовується</span></td></tr>
+              <tr><td class="num">2</td><td class="pin">RX</td><td><span class="en">2, FC TX</span><span class="uk">2, TX контролера</span></td></tr>
+              <tr><td class="num">3</td><td class="pin">TX</td><td><span class="en">3, FC RX</span><span class="uk">3, RX контролера</span></td></tr>
+              <tr><td class="num">4</td><td class="pin">RTS#</td><td><span class="en">4, FC CTS</span><span class="uk">4, CTS контролера</span></td></tr>
+              <tr><td class="num">5</td><td class="pin">CTS#</td><td><span class="en">5, FC RTS</span><span class="uk">5, RTS контролера</span></td></tr>
+              <tr><td class="num">6</td><td class="pin">GND</td><td>6, GND</td></tr>
+            </tbody>
+          </table>
+          <p class="note"><span class="en">J2 is <code>/dev/ttySC0</code>, J3 is <code>/dev/ttySC1</code>. A straight GH 6-pin cable goes pin 1 to pin 1. RTS and CTS are optional: without them, keep flow control off on both ends.</span><span class="uk">J2 — це <code>/dev/ttySC0</code>, J3 — <code>/dev/ttySC1</code>. Прямий кабель GH на 6 контактів, контакт 1 до контакту 1. RTS і CTS не обов'язкові: без них не вмикайте керування потоком на жодному боці.</span></p>
+        </div>
+        <div>
+          <h3><span class="en">On the board</span><span class="uk">На платі</span></h3>
+          <ul class="ticks" style="margin-top:1rem">
+            <li><span class="en">Tested on a Jetson Xavier NX developer kit with JetPack 5: both ports, and MAVLink to a flight controller.</span><span class="uk">Перевірено на Jetson Xavier NX devkit з JetPack 5: обидва порти й MAVLink із польотним контролером.</span></li>
+            <li><span class="en">NXP SC16IS752: two UARTs with 64-byte FIFOs and hardware RTS/CTS, clocked by a 14.7456 MHz crystal for standard rates up to 921600 baud.</span><span class="uk">NXP SC16IS752: два UART з FIFO по 64 байти й апаратними RTS/CTS, тактування від кварцу 14,7456 МГц — стандартні швидкості до 921600 бод.</span></li>
+            <li><span class="en">The interrupt reaches pin 18 through a push-pull buffer, so it works through the developer kit's auto-direction level shifters.</span><span class="uk">Переривання йде на пін 18 через push-pull буфер, тож проходить крізь level shifter'и devkit'а з автонапрямком.</span></li>
+            <li><span class="en">SRV05-4 ESD protection on every UART line, wired so that a powered flight controller does not feed the board through it while the Jetson is off.</span><span class="uk">Захист від ESD SRV05-4 на кожній лінії UART, увімкнений так, що працюючий польотний контролер не живить через нього плату, коли Jetson вимкнений.</span></li>
+            <li><span class="en">Powered from header pin 17 (3.3 V); a red LED shows power.</span><span class="uk">Живлення від піна 17 роз'єму (3,3 В); червоний світлодіод показує живлення.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="fit">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow"><span class="en">Fitting</span><span class="uk">Встановлення</span></p>
+        <h2><span class="en">Ten solder joints, then onto pins 17–26</span><span class="uk">Десять паяних точок, і на піни 17–26</span></h2>
+        <p><span class="en">The 2×5 socket comes loose in the bag. Its body goes under the board, on the side without chips; the pins are soldered from the chip side. Then the board sits on header J12, chips up, hanging outwards past the edge of the developer kit.</span><span class="uk">Гніздо 2×5 лежить у пакеті окремо. Його корпус ставиться під плату, на бік без мікросхем; ніжки паяються з боку мікросхем. Потім плата сідає на роз'єм J12 мікросхемами вгору й звисає назовні за край плати розробника.</span></p>
+      </div>
+      <figure>
+        <img class="shot en" src="img/socket-en.png" width="1955" height="1449" alt="Soldering the J1 socket: top view of the board with the ten socket pins labelled, bottom view showing where the socket body sits, and a side view with the socket under the board and the soldering iron above">
+        <img class="shot uk" src="img/socket-uk.png" width="1955" height="1449" alt="Пайка гнізда J1: вигляд згори з підписаними десятьма ніжками гнізда, вигляд знизу з місцем корпусу гнізда і вигляд збоку з гніздом під платою й паяльником зверху">
+        <figcaption><span class="en">The socket is symmetrical: only the side of the board matters. Solder one pin, check that the socket stands straight, then solder the rest.</span><span class="uk">Гніздо симетричне: важливо лише, з якого боку плати воно стоїть. Запаяйте одну ніжку, перевірте, що гніздо стоїть рівно, тоді паяйте решту.</span></figcaption>
+      </figure>
+      <figure class="wide">
+        <img class="shot en" src="img/where-to-plug-en.png" width="2066" height="1125" alt="Where the board goes: the Jetson developer kit from above with the 40-pin header J12; pins 17 to 26 are highlighted; pin 1 is in the outer row at the end towards the ports; the board sits chips up and overhangs the edge of the kit">
+        <img class="shot uk" src="img/where-to-plug-uk.png" width="2066" height="1125" alt="Куди ставити плату: плата розробника Jetson згори з 40-піновим роз'ємом J12; піни 17–26 виділено; пін 1 — у зовнішньому ряду з боку портів; плата стоїть мікросхемами вгору й звисає за край">
+        <figcaption><span class="en">Pins 17–26 are the 9th to 13th pin pair from pin 1, which is in the outer row at the end towards the USB and RJ45 ports. Drawn on the Orin Nano developer kit.</span><span class="uk">Піни 17–26 — це 9-та…13-та пара від піна 1, який стоїть у зовнішньому ряду з боку портів USB і RJ45. Намальовано на Orin Nano devkit.</span></figcaption>
+      </figure>
+      <div class="warn" role="note">
+        <h3><span class="en">Before the first time</span><span class="uk">Перед першим встановленням</span></h3>
+        <p><span class="en">With the Jetson on and nothing plugged in, measure J12 pin 17 against pin 20 or 25: it must read <b>3.3 V</b>. If you see 5 V, you are counting from the wrong end. Plug the board in and take it off only with the Jetson powered off.</span><span class="uk">На ввімкненому Jetson без плати виміряйте пін 17 J12 відносно піна 20 або 25: має бути <b>3,3 В</b>. Якщо бачите 5 В, ви рахуєте не з того кінця. Встановлюйте й знімайте плату лише при вимкненому Jetson.</span></p>
+        <p><span class="en">In <code>jetson-io</code>, never enable the second SPI bus (pins 13, 16, 18, 22, 37): pin 18 is this board's interrupt.</span><span class="uk">У <code>jetson-io</code> ніколи не вмикайте другу шину SPI (піни 13, 16, 18, 22, 37): пін 18 — це переривання цієї плати.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="jetson">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow"><span class="en">Getting started</span><span class="uk">Початок роботи</span></p>
+        <h2><span class="en">From the header to <code>/dev/ttySC0</code></span><span class="uk">Від роз'єму до <code>/dev/ttySC0</code></span></h2>
+        <p><span class="en">NVIDIA's stock kernels do not include the <code>sc16is7xx</code> driver. For the Xavier NX developer kit with JetPack 5, the documentation has the driver, the device-tree overlay and an installer that builds and installs both.</span><span class="uk">У стокових ядрах NVIDIA немає драйвера <code>sc16is7xx</code>. Для Xavier NX devkit з JetPack 5 у документації є драйвер, оверлей дерева пристроїв та інсталятор, який збирає й ставить обидва.</span></p>
+      </div>
+      <div class="split">
+        <ol class="steps">
+          <li><span class="en">Solder the socket, power the Jetson off and plug the board onto J12 pins 17–26.</span><span class="uk">Припаяйте гніздо, вимкніть Jetson і встановіть плату на піни 17–26 J12.</span></li>
+          <li><span class="en">On the Jetson, get the documentation folder and install the build tools.</span><span class="uk">На Jetson завантажте теку документації й поставте інструменти збирання.</span></li>
+          <li><span class="en">Run the installer: it builds the module, merges the overlay onto the device tree you boot now and adds a boot entry. The previous entry stays as a fallback.</span><span class="uk">Запустіть інсталятор: він збирає модуль, накладає оверлей на ваше поточне дерево пристроїв і додає пункт завантаження. Попередній пункт лишається запасним.</span></li>
+          <li><span class="en">Reboot and run the self-test: both ports pass a 4 KiB loopback.</span><span class="uk">Перезавантажтеся й запустіть самоперевірку: обидва порти проходять тест петлею на 4 КіБ.</span></li>
+          <li><span class="en">Connect the flight controller and run mavlink-router, MAVROS or MAVSDK on <code>/dev/ttySC0</code>.</span><span class="uk">Під'єднайте польотний контролер і запустіть mavlink-router, MAVROS або MAVSDK на <code>/dev/ttySC0</code>.</span></li>
+        </ol>
+        <div>
+          <pre><code>git clone --depth 1 https://github.com/vdoom/boards.git
+cd boards/spi-2uart/jetson/xavier-nx-jp5
+sudo apt install build-essential device-tree-compiler
+
+python3 install.py --dry-run     # shows what would change
+sudo python3 install.py
+sudo reboot
+
+sudo python3 selftest.py status
+sudo python3 selftest.py loopback /dev/ttySC0 -i
+sudo python3 selftest.py loopback /dev/ttySC1 -i</code></pre>
+          <p class="note"><span class="en">The <a href="https://github.com/vdoom/boards/blob/main/spi-2uart/docs/en/jetson-setup.md">step-by-step guide</a> has every check, what to do if something goes wrong, how to undo it all, and the steps for the Orin Nano / Orin NX with JetPack 6.</span><span class="uk"><a href="https://github.com/vdoom/boards/blob/main/spi-2uart/docs/uk/jetson-setup.md">Покрокова інструкція</a> містить усі перевірки, що робити, якщо щось не так, як усе скасувати, і кроки для Orin Nano / Orin NX з JetPack 6.</span></p>
+        </div>
+      </div>
+      <div class="warn" role="note">
+        <h3><span class="en">Orin Nano / Orin NX with JetPack 6: not yet tested</span><span class="uk">Orin Nano / Orin NX з JetPack 6: ще не перевірено</span></h3>
+        <p><span class="en">The header pins are the same and the documentation includes a JetPack 6 overlay, but this combination has not been run on hardware yet. You build the driver module for your kernel yourself; the guide lists the steps and a known driver fix.</span><span class="uk">Піни роз'єму ті самі, і в документації є оверлей для JetPack 6, але на залізі цю комбінацію ще не запускали. Модуль драйвера під своє ядро збираєте самі; інструкція описує кроки й відоме виправлення драйвера.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="specs">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow"><span class="en">Specifications</span><span class="uk">Характеристики</span></p>
+        <h2>SPI-2UART rev A</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th scope="row"><span class="en">Host</span><span class="uk">Хост</span></th><td><span class="en">Jetson developer kit with the 40-pin header J12. Tested: Xavier NX (P3668 on P3509), JetPack 5, L4T 35.4.1. Same pins on the Orin Nano / Orin NX developer kit (P3768), JetPack 6: not yet tested</span><span class="uk">Плата розробника Jetson із 40-піновим роз'ємом J12. Перевірено: Xavier NX (P3668 на P3509), JetPack 5, L4T 35.4.1. Ті самі піни на Orin Nano / Orin NX devkit (P3768), JetPack 6: ще не перевірено</span></td></tr>
+            <tr><th scope="row"><span class="en">Chip</span><span class="uk">Мікросхема</span></th><td><span class="en">NXP SC16IS752: 2 × UART, 64-byte FIFOs, hardware RTS/CTS; Linux driver <code>sc16is7xx</code></span><span class="uk">NXP SC16IS752: 2 × UART, FIFO по 64 байти, апаратні RTS/CTS; драйвер Linux <code>sc16is7xx</code></span></td></tr>
+            <tr><th scope="row"><span class="en">Speed</span><span class="uk">Швидкість</span></th><td><span class="en">Standard rates up to 921600 baud (14.7456 MHz crystal). Both ports share a 4 MHz SPI link: without flow control, stay at or below 460800 baud; for 921600, use RTS/CTS</span><span class="uk">Стандартні швидкості до 921600 бод (кварц 14,7456 МГц). Обидва порти ділять SPI на 4 МГц: без керування потоком не вище 460800 бод; для 921600 використовуйте RTS/CTS</span></td></tr>
+            <tr><th scope="row"><span class="en">Jetson side</span><span class="uk">Бік Jetson</span></th><td><span class="en">2×5 female socket, 2.54 mm, on J12 pins 17–26: 3.3 V (17), GND (20, 25), SPI1 MOSI / MISO / SCK / CS0 (19, 21, 23, 24), interrupt on pin 18 (PY.03)</span><span class="uk">Гніздо 2×5, 2,54 мм, на піни 17–26 J12: 3,3 В (17), GND (20, 25), SPI1 MOSI / MISO / SCK / CS0 (19, 21, 23, 24), переривання на піні 18 (PY.03)</span></td></tr>
+            <tr><th scope="row"><span class="en">Ports</span><span class="uk">Порти</span></th><td><span class="en">2 × GH 1.25 mm 6-pin, horizontal: J2 = <code>/dev/ttySC0</code>, J3 = <code>/dev/ttySC1</code>; RX, TX, RTS, CTS, GND on pins 2–6 as on Pixhawk TELEM; pin 1 not connected</span><span class="uk">2 × GH 1,25 мм на 6 контактів, горизонтальні: J2 = <code>/dev/ttySC0</code>, J3 = <code>/dev/ttySC1</code>; RX, TX, RTS, CTS, GND на контактах 2–6, як у TELEM Pixhawk; контакт 1 не підключено</span></td></tr>
+            <tr><th scope="row"><span class="en">Levels</span><span class="uk">Рівні</span></th><td><span class="en">3.3 V</span><span class="uk">3,3 В</span></td></tr>
+            <tr><th scope="row"><span class="en">Protection</span><span class="uk">Захист</span></th><td><span class="en">SRV05-4 ESD on every UART line; 10 kΩ pull-up on each RX; push-pull interrupt line</span><span class="uk">ESD SRV05-4 на кожній лінії UART; підтяжка 10 кОм на кожному RX; push-pull лінія переривання</span></td></tr>
+            <tr><th scope="row"><span class="en">Power</span><span class="uk">Живлення</span></th><td><span class="en">3.3 V from header pin 17; red power LED</span><span class="uk">3,3 В з піна 17 роз'єму; червоний світлодіод живлення</span></td></tr>
+            <tr><th scope="row"><span class="en">Size</span><span class="uk">Розмір</span></th><td><span class="en">35 × 22.5 mm, 1.6 mm board, HASL. Overhangs the edge of the developer kit by about 15 mm; while fitted, covers header pins from about 9 to 38</span><span class="uk">35 × 22,5 мм, плата 1,6 мм, HASL. Виступає за край devkit'а приблизно на 15 мм; поки стоїть, накриває піни роз'єму приблизно з 9 по 38</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="box">
+    <div class="wrap box">
+      <div>
+        <h2><span class="en">In the package</span><span class="uk">У комплекті</span></h2>
+        <ul class="ticks" style="margin-top:1rem">
+          <li><span class="en">The SPI-2UART rev A board, assembled</span><span class="uk">Плата SPI-2UART rev A, зібрана</span></li>
+          <li><span class="en">A 2×5 female socket, 2.54 mm, to solder on yourself</span><span class="uk">Гніздо 2×5, 2,54 мм, яке ви припаюєте самі</span></li>
+          <li><span class="en">A printed quick-start card; documentation, driver and installer online, in English and Ukrainian</span><span class="uk">Надрукована картка швидкого старту; документація, драйвер та інсталятор онлайн, українською й англійською</span></li>
+          <li><span class="en">No cables</span><span class="uk">Без кабелів</span></li>
+        </ul>
+      </div>
+      <div>
+        <h2><span class="en">You will need</span><span class="uk">Знадобиться</span></h2>
+        <ul class="ticks" style="margin-top:1rem">
+          <li><span class="en">A Jetson developer kit with the 40-pin header J12: Xavier NX with JetPack 5 (tested), or Orin Nano / Orin NX with JetPack 6 (not yet tested)</span><span class="uk">Плата розробника Jetson із 40-піновим роз'ємом J12: Xavier NX з JetPack 5 (перевірено) або Orin Nano / Orin NX з JetPack 6 (ще не перевірено)</span></li>
+          <li><span class="en">A soldering iron for the socket</span><span class="uk">Паяльник для гнізда</span></li>
+          <li><span class="en">A GH 1.25 mm 6-pin cable per port, as used for Pixhawk TELEM ports</span><span class="uk">Кабель GH 1,25 мм на 6 контактів на кожен порт, як для портів TELEM Pixhawk</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="docs">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow"><span class="en">Documentation</span><span class="uk">Документація</span></p>
+        <h2><span class="en">Everything is in the open</span><span class="uk">Усе у відкритому доступі</span></h2>
+      </div>
+      <div class="docs">
+        <a href="https://github.com/vdoom/boards/blob/main/spi-2uart/README.md" class="en"><b>Documentation</b><span>Socket, fitting, connectors, flight-controller parameters, circuit, dimensions</span></a>
+        <a href="https://github.com/vdoom/boards/blob/main/spi-2uart/docs/en/jetson-setup.md" class="en"><b>Jetson setup guide</b><span>Xavier NX with JetPack 5: installer, checks, loopback, undo. Orin with JetPack 6: manual steps</span></a>
+        <a href="https://github.com/vdoom/boards/blob/main/spi-2uart/README.uk.md" class="uk"><b>Документація</b><span>Гніздо, встановлення, роз'єми, параметри контролера, схема, розміри</span></a>
+        <a href="https://github.com/vdoom/boards/blob/main/spi-2uart/docs/uk/jetson-setup.md" class="uk"><b>Налаштування Jetson</b><span>Xavier NX з JetPack 5: інсталятор, перевірки, петля, відкат. Orin з JetPack 6: ручні кроки</span></a>
+        <a href="https://github.com/vdoom/boards/tree/main/spi-2uart/jetson"><b><span class="en">Driver and overlays</span><span class="uk">Драйвер і оверлеї</span></b><span><span class="en"><code>sc16is7xx</code> module source, device-tree overlays, installer and self-test</span><span class="uk">Джерело модуля <code>sc16is7xx</code>, оверлеї дерева пристроїв, інсталятор і самоперевірка</span></span></a>
+        <a href="../"><b><span class="en">Other boards</span><span class="uk">Інші плати</span></b><span><span class="en">Orientation sensors, IMU breakouts and another Jetson UART card</span><span class="uk">Датчики орієнтації, плати IMU та ще одна UART-карта для Jetson</span></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="wrap">
+      <div class="head">
+        <h2><span class="en">Questions</span><span class="uk">Питання</span></h2>
+      </div>
+      <details>
+        <summary><span class="en">Which Jetsons does it work with?</span><span class="uk">З якими Jetson вона працює?</span></summary>
+        <p><span class="en">It is tested on the Jetson Xavier NX developer kit with JetPack 5, where an installer does the whole setup. The Orin Nano / Orin NX developer kit has the same pins on its header, and the documentation includes a JetPack 6 overlay and steps, but that combination has not been tested on hardware yet. Other carrier boards need SPI on pins 19, 21, 23, 24 and a free GPIO on pin 18 of a Jetson-style 40-pin header.</span><span class="uk">Її перевірено на Jetson Xavier NX devkit з JetPack 5, де все налаштовує інсталятор. У Orin Nano / Orin NX devkit на роз'ємі ті самі піни, і в документації є оверлей і кроки для JetPack 6, але на залізі цю комбінацію ще не перевіряли. Іншим платам-носіям потрібні SPI на пінах 19, 21, 23, 24 і вільний GPIO на піні 18 40-пінового роз'єму, як у Jetson.</span></p>
+      </details>
+      <details>
+        <summary><span class="en">Why not a USB-to-UART adapter?</span><span class="uk">Чому не USB-UART адаптер?</span></summary>
+        <p><span class="en">The board sits on the header with nothing hanging off a USB port to shake loose on a drone, the port names never change, and RTS/CTS go all the way to the flight controller. The USB ports stay free for cameras and radios.</span><span class="uk">Плата сидить на роз'ємі, і на дроні нічому випадати з USB-порту, назви портів не змінюються, а RTS/CTS доходять до польотного контролера. USB-порти лишаються вільними для камер і радіо.</span></p>
+      </details>
+      <details>
+        <summary><span class="en">Do I need RTS and CTS?</span><span class="uk">Чи потрібні RTS і CTS?</span></summary>
+        <p><span class="en">Not up to 460800 baud. Both ports share a 4 MHz SPI link to the Jetson, so at 921600 baud wire RTS/CTS and turn flow control on at both ends, so that neither side overruns the 64-byte FIFOs.</span><span class="uk">До 460800 бод — ні. Обидва порти ділять SPI на 4 МГц до Jetson, тож на 921600 бод під'єднайте RTS/CTS і ввімкніть керування потоком з обох боків, щоб жоден бік не переповнював FIFO на 64 байти.</span></p>
+      </details>
+      <details>
+        <summary><span class="en">Can I still use the other header pins?</span><span class="uk">Чи можна користуватися іншими пінами роз'єму?</span></summary>
+        <p><span class="en">Electrically yes: the board uses only pins 17–26. Physically, while it is fitted it covers pins from about 9 to 38, so jumper wires will not reach them; a soldered connection or a stacking adapter would.</span><span class="uk">Електрично так: плата займає лише піни 17–26. Фізично, поки вона стоїть, вона накриває піни приблизно з 9 по 38, тож дротом-перемичкою до них не дістатися; паяне з'єднання чи проставка — дістануться.</span></p>
+      </details>
+      <details>
+        <summary><span class="en">Is it safe for my project?</span><span class="uk">Чи безпечна вона для мого проєкту?</span></summary>
+        <p><span class="en">SPI-2UART is a development board for makers and engineers. It is not certified for aviation, medical, automotive or other safety-critical use. Plug it in and take it off only with the Jetson off, use 3.3 V signals only on the connectors, and keep in mind that it is sensitive to static electricity.</span><span class="uk">SPI-2UART — плата для розробників і мейкерів. Вона не сертифікована для авіації, медицини, автомобілів чи інших відповідальних застосувань. Встановлюйте й знімайте її лише при вимкненому Jetson, подавайте на роз'єми лише сигнали 3,3 В і пам'ятайте, що вона чутлива до статичної електрики.</span></p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="../"><span class="en">All products</span><span class="uk">Усі продукти</span></a></p>
+    <p><span class="en">Manufacturer:</span><span class="uk">Виробник:</span> {{SELLER_NAME}}, {{SELLER_ADDRESS}}</p>
+    <p><span class="en">Questions:</span><span class="uk">Питання:</span> <span class="selectable">{{SUPPORT_EMAIL}}</span></p>
+    <p><span class="en">NVIDIA, Jetson, Xavier and Orin are trademarks of NVIDIA Corporation.</span><span class="uk">NVIDIA, Jetson, Xavier і Orin — торговельні марки NVIDIA Corporation.</span></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function setLang(lang) {
+    root.setAttribute("data-lang", lang);
+    root.setAttribute("lang", lang);
+    document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-set-lang") === lang));
+    });
+    try { localStorage.setItem("site-lang", lang); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("site-lang"); } catch (e) {}
+  var nav = (navigator.language || "").toLowerCase();
+  setLang(saved || (nav.indexOf("uk") === 0 ? "uk" : "en"));
+  document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+    b.addEventListener("click", function () { setLang(b.getAttribute("data-set-lang")); });
+  });
+})();
+</script>
+</body>
+</html>

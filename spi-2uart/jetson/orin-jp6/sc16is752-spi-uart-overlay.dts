@@ -1,0 +1,62 @@
+// Device-tree overlay for the SPI-2UART board ("JETSON SPI > 2x UART rev A", SC16IS752)
+// Target: Jetson Orin Nano / Orin NX devkit, JetPack 6.x (L4T r36). VERIFY before use.
+//
+//   J12 pin 19/21/23/24 = SPI MOSI/MISO/SCK/CS0  -> spi@3210000, chip-select 0
+//   J12 pin 18          = PY.03 GPIO              -> IRQ (push-pull from U2, active LOW)
+//   Y1                  = 14.7456 MHz crystal
+//
+// Build:  cpp -nostdinc -I <kernel>/include -undef -x assembler-with-cpp sc16is752-spi-uart-overlay.dts tmp.dts
+//         dtc -@ -I dts -O dtb -o sc16is752-spi-uart.dtbo tmp.dts
+// Apply:  sudo cp sc16is752-spi-uart.dtbo /boot/ && sudo /opt/nvidia/jetson-io/config-by-hardware.py -n "SC16IS752 SPI-UART"
+// Notes:  enable "spi1" (pins 19/21/23/24/26) in jetson-io; do NOT enable the second SPI (pins 13/16/18/22/37),
+//         pin 18 must stay a GPIO. JetPack 5: target-path is "/spi@3210000" (no /bus@0).
+//         The kernel needs CONFIG_SERIAL_SC16IS7XX(_SPI) - usually built as an out-of-tree module on Jetson.
+
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/tegra234-gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+/ {
+	overlay-name = "SC16IS752 SPI-UART";
+	jetson-header-name = "Jetson 40pin Header";
+	/* P3768 devkit carrier + any Orin NX/Nano module (0000/0001 = NX 16/8GB, 0003/0004 = Nano 8/4GB,
+	   0005 = Nano devkit module). "-super" = JetPack 6.2+ Super-mode DTBs; unknown entries are harmless. */
+	compatible = "nvidia,p3768-0000+p3767-0000", "nvidia,p3768-0000+p3767-0001",
+		     "nvidia,p3768-0000+p3767-0003", "nvidia,p3768-0000+p3767-0004",
+		     "nvidia,p3768-0000+p3767-0005",
+		     "nvidia,p3768-0000+p3767-0000-super", "nvidia,p3768-0000+p3767-0001-super",
+		     "nvidia,p3768-0000+p3767-0003-super", "nvidia,p3768-0000+p3767-0004-super",
+		     "nvidia,p3768-0000+p3767-0005-super";
+
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			sc16is752_xtal: sc16is752-xtal {
+				compatible = "fixed-clock";
+				#clock-cells = <0>;
+				clock-frequency = <14745600>;
+			};
+		};
+	};
+
+	fragment@1 {
+		target-path = "/bus@0/spi@3210000";
+		__overlay__ {
+			status = "okay";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			spi@0 {				/* replaces the stock spidev on CS0 */
+				compatible = "nxp,sc16is752";
+				reg = <0>;
+				spi-max-frequency = <4000000>;	/* SC16IS752 limit; SC16IS762 -> 15000000 */
+				clocks = <&sc16is752_xtal>;
+				interrupt-parent = <&gpio>;
+				interrupts = <TEGRA234_MAIN_GPIO(Y, 3) IRQ_TYPE_LEVEL_LOW>;
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+		};
+	};
+};

@@ -1,0 +1,123 @@
+// Device-tree overlay for the SPI-2UART board ("JETSON SPI > 2x UART rev A", SC16IS752)
+// Target: Jetson Xavier NX devkit (P3509 carrier + P3668 module), JetPack 5.x (L4T r35, Tegra194).
+// The Orin / JetPack 6 variant is ../sc16is752-spi-uart-overlay.dts.
+//
+//   J12 pin 19/21/23/24 = SPI1 MOSI/MISO/SCK/CS0 -> /spi@3210000 (alias spi0), chip-select 0
+//   J12 pin 18          = spi3_cs0_py3 (PY.03)   -> GPIO input, IRQ# (push-pull from U2, active LOW)
+//   Y1                  = 14.7456 MHz crystal
+//
+// Unlike the JetPack 6 flow, this overlay also carries the 40-pin pinmux for the pins it uses
+// (same values Jetson-IO writes for "spi1"), so it can be merged with plain fdtoverlay onto
+// whatever DTB is booted now, without re-running Jetson-IO. See README.md next to this file.
+//
+// Build:  cpp -nostdinc -I /lib/modules/$(uname -r)/build/include -undef -x assembler-with-cpp \
+//             sc16is752-xavier-nx-overlay.dts tmp.dts
+//         dtc -@ -I dts -O dtb -o sc16is752-xavier-nx.dtbo tmp.dts
+
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/tegra194-gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+#define TEGRA_PIN_PULL_NONE	0
+#define TEGRA_PIN_PULL_DOWN	1
+#define TEGRA_PIN_PULL_UP	2
+
+/ {
+	overlay-name = "SC16IS752 SPI-UART";
+	jetson-header-name = "Jetson 40pin Header";
+	compatible = "nvidia,p3509-0000+p3668-0000", "nvidia,p3509-0000+p3668-0001";
+
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			sc16is752_xtal: sc16is752-xtal {
+				compatible = "fixed-clock";
+				#clock-cells = <0>;
+				clock-frequency = <14745600>;
+			};
+		};
+	};
+
+	/* 40-pin pinmux. The stock and Arducam DTBs leave pinmux@2430000 without a
+	   "default" state, so the header pins would otherwise keep the MB1 defaults. */
+	fragment@1 {
+		target = <&pinmux>;
+		__overlay__ {
+			pinctrl-names = "default";
+			pinctrl-0 = <&sc16is752_pinmux>;
+
+			sc16is752_pinmux: sc16is752-pinmux {
+				hdr40-pin18 {		/* IRQ#: GPIO input, output driver off */
+					nvidia,pins = "spi3_cs0_py3";
+					nvidia,function = "spi3";
+					nvidia,pull = <TEGRA_PIN_PULL_UP>;
+					nvidia,tristate = <1>;
+					nvidia,enable-input = <1>;
+				};
+				hdr40-pin19 {
+					nvidia,pins = "spi1_mosi_pz5";
+					nvidia,function = "spi1";
+					nvidia,pull = <TEGRA_PIN_PULL_DOWN>;
+					nvidia,tristate = <0>;
+					nvidia,enable-input = <1>;
+				};
+				hdr40-pin21 {
+					nvidia,pins = "spi1_miso_pz4";
+					nvidia,function = "spi1";
+					nvidia,pull = <TEGRA_PIN_PULL_DOWN>;
+					nvidia,tristate = <0>;
+					nvidia,enable-input = <1>;
+				};
+				hdr40-pin23 {
+					nvidia,pins = "spi1_sck_pz3";
+					nvidia,function = "spi1";
+					nvidia,pull = <TEGRA_PIN_PULL_DOWN>;
+					nvidia,tristate = <0>;
+					nvidia,enable-input = <1>;
+				};
+				hdr40-pin24 {
+					nvidia,pins = "spi1_cs0_pz6";
+					nvidia,function = "spi1";
+					nvidia,pull = <TEGRA_PIN_PULL_UP>;
+					nvidia,tristate = <0>;
+					nvidia,enable-input = <1>;
+				};
+			};
+		};
+	};
+
+	/* Claim PY.03 as a GPIO input at boot. The Tegra186/194 GPIO irqchip only programs the
+	   trigger type; it does not switch the pad from SFIO (spi3 CS0) to GPIO mode by itself. */
+	fragment@2 {
+		target = <&tegra_main_gpio>;
+		__overlay__ {
+			sc16is752-irq {
+				gpio-hog;
+				gpios = <TEGRA194_MAIN_GPIO(Y, 3) 0>;
+				input;
+				line-name = "sc16is752-irq";
+			};
+		};
+	};
+
+	fragment@3 {
+		target-path = "/spi@3210000";
+		__overlay__ {
+			status = "okay";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			spi@0 {				/* replaces the stock tegra-spidev on CS0 */
+				compatible = "nxp,sc16is752";
+				reg = <0>;
+				spi-max-frequency = <4000000>;	/* SC16IS752 limit; SC16IS762 -> 15000000 */
+				clocks = <&sc16is752_xtal>;
+				interrupt-parent = <&tegra_main_gpio>;
+				interrupts = <TEGRA194_MAIN_GPIO(Y, 3) IRQ_TYPE_LEVEL_LOW>;
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+		};
+	};
+};
