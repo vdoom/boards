@@ -89,6 +89,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0; }
 .chips li { font-family: var(--font-mono); font-size: 0.78rem; border: 1px solid var(--line); border-radius: 4px; padding: 0.1rem 0.45rem; color: var(--muted); }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; margin-top: auto; padding-top: 0.4rem; font-weight: 500; }
+.links .shops { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.links .shops > span { color: var(--muted); }
 .links .buy { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.02em; background: var(--mask); color: var(--mask-ink); border-radius: 6px; padding: 0.35rem 0.8rem; text-decoration: none; }
 
 footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2rem; color: var(--muted); font-size: var(--step--1); }
@@ -130,7 +132,7 @@ footer .wrap { display: grid; gap: 0.35rem; }
           <p class="links">
             <a href="ins10-a3/"><span class="en">Product page</span><span class="uk">Сторінка товару</span></a>
             <a href="https://github.com/vdoom/boards/tree/main/ins10-a3"><span class="en">Docs and source</span><span class="uk">Документація й сирці</span></a>
-            <a class="buy" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
+            <span class="shops"><span><span class="en">Buy on</span><span class="uk">Купити на</span></span><a class="buy" href="https://lectronz.com/products/ins10-a3-10-dof-orientation-sensor-for-raspberry">Lectronz</a><a class="buy" href="https://www.tindie.com/products/vdoom/ins10-a3-10-dof-orientation-sensor-for-raspberry/">Tindie</a></span>
           </p>
         </div>
       </article>
@@ -145,7 +147,7 @@ footer .wrap { display: grid; gap: 0.35rem; }
           <p class="links">
             <a href="i42688-a/"><span class="en">Product page</span><span class="uk">Сторінка товару</span></a>
             <a href="https://github.com/vdoom/boards/tree/main/i42688-a"><span class="en">Documentation</span><span class="uk">Документація</span></a>
-            <a class="buy" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
+            <span class="shops"><span><span class="en">Buy on</span><span class="uk">Купити на</span></span><a class="buy" href="https://lectronz.com/products/i42688-a-icm-42688-p-6-axis-imu-breakout-10-5-mm">Lectronz</a><a class="buy" href="https://www.tindie.com/products/vdoom/i42688-a-icm-42688-p-6-axis-imu-breakout-105-mm/">Tindie</a></span>
           </p>
         </div>
       </article>
@@ -160,7 +162,7 @@ footer .wrap { display: grid; gap: 0.35rem; }
           <p class="links">
             <a href="m2-keye-uart/"><span class="en">Product page</span><span class="uk">Сторінка товару</span></a>
             <a href="https://github.com/vdoom/boards/tree/main/m2-keye-uart"><span class="en">Documentation</span><span class="uk">Документація</span></a>
-            <a class="buy" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
+            <span class="shops"><span><span class="en">Buy on</span><span class="uk">Купити на</span></span><a class="buy" href="https://lectronz.com/products/m2-keye-uart-for-jetson">Lectronz</a><a class="buy" href="https://www.tindie.com/products/vdoom/m2-keye-uart-for-jetson-orin-nano-nx/">Tindie</a></span>
           </p>
         </div>
       </article>
@@ -175,7 +177,8 @@ footer .wrap { display: grid; gap: 0.35rem; }
           <p class="links">
             <a href="spi-2uart/"><span class="en">Product page</span><span class="uk">Сторінка товару</span></a>
             <a href="https://github.com/vdoom/boards/tree/main/spi-2uart"><span class="en">Documentation</span><span class="uk">Документація</span></a>
-            <a class="buy" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
+            <!-- Hidden until the SPI-2UART listings are public: then delete "hidden" here. -->
+            <span class="shops" hidden><span><span class="en">Buy on</span><span class="uk">Купити на</span></span><a class="buy" href="https://lectronz.com/products/spi-2uart-dual-uart-for-nvidia-jetson-via-spi">Lectronz</a><a class="buy" href="https://www.tindie.com/products/vdoom/spi-2uart-dual-uart-for-nvidia-jetson-via-spi/">Tindie</a></span>
           </p>
         </div>
       </article>

@@ -206,6 +206,10 @@ footer .wrap { display: grid; gap: 0.8rem; }
 @media (prefers-reduced-motion: reduce) {
   .board3d { transition: none; }
 }
+/* Phones: the shop buttons stay in the hero only, so the header fits on one line. */
+@media (max-width: 560px) {
+  .top .btn.small { display: none; }
+}
 /* Base reset for a standalone page. */
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body { margin: 0; }
@@ -228,7 +232,8 @@ body { margin: 0; }
       <button type="button" id="lang-en" data-set-lang="en" aria-pressed="true">EN</button>
       <button type="button" id="lang-uk" data-set-lang="uk" aria-pressed="false">УКР</button>
     </div>
-    <a class="btn small" href="{{SHOP_URL}}" hidden><span class="en">Buy</span><span class="uk">Купити</span></a>
+    <a class="btn small" href="https://lectronz.com/products/ins10-a3-10-dof-orientation-sensor-for-raspberry" title="Lectronz">Lectronz</a>
+    <a class="btn small" href="https://www.tindie.com/products/vdoom/ins10-a3-10-dof-orientation-sensor-for-raspberry/" title="Tindie">Tindie</a>
   </div>
 </header>
 
@@ -243,7 +248,8 @@ body { margin: 0; }
           <span class="uk">Плата 22,5 × 13,2 мм з 6-осьовим IMU, магнітометром і барометром, тактована рівно на 512 Гц. Припаяйте 8 дротів до Pico, скопіюйте на нього безкоштовну прошивку і покроково відкалібруйте в INS10 Studio.</span>
         </p>
         <div class="cta">
-          <a class="btn" href="{{SHOP_URL}}" hidden><span class="en">Buy the module</span><span class="uk">Купити модуль</span></a>
+          <a class="btn" href="https://lectronz.com/products/ins10-a3-10-dof-orientation-sensor-for-raspberry"><span class="en">Buy on Lectronz</span><span class="uk">Купити на Lectronz</span></a>
+          <a class="btn" href="https://www.tindie.com/products/vdoom/ins10-a3-10-dof-orientation-sensor-for-raspberry/"><span class="en">Buy on Tindie</span><span class="uk">Купити на Tindie</span></a>
           <a class="btn ghost" href="https://github.com/vdoom/boards/tree/main/ins10-a3"><span class="en">Read the guide</span><span class="uk">Читати посібник</span></a>
         </div>
         <ul class="chips">
