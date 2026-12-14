@@ -356,7 +356,5 @@ The fusion code is a portable C11 library without dependencies or dynamic memory
 
 **Support**
 
-- Questions and bug reports: {{SUPPORT_EMAIL}}, or an issue at https://github.com/vdoom/boards/issues.
+- Questions and bug reports: an issue at https://github.com/vdoom/boards/issues.
 - Please include the First run report (**Copy report**) and, for calibration problems, the wizard's saved recording.
-
-Manufacturer: {{SELLER_NAME}}, {{SELLER_ADDRESS}}.

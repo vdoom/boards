@@ -189,5 +189,3 @@ Stresses above these may damage the module. The MEMS sensors are sensitive to el
 |---|---|---|
 | A3 | 2026-10 | ECS 32.768 kHz oscillator; first production revision |
 | Document 1.0 | 2026-11 | First public datasheet |
-
-Manufacturer: {{SELLER_NAME}}, {{SELLER_ADDRESS}}. Contact: {{SUPPORT_EMAIL}}.

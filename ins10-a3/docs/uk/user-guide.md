@@ -358,7 +358,5 @@ with serial.Serial("COM5", 115200, timeout=1) as port:
 
 **Підтримка**
 
-- Питання й повідомлення про помилки: {{SUPPORT_EMAIL}} або issue на https://github.com/vdoom/boards/issues.
+- Питання й повідомлення про помилки: issue на https://github.com/vdoom/boards/issues.
 - Додайте звіт «Перший запуск» (**Копіювати звіт**), а для проблем із калібруванням — збережений запис майстра.
-
-Виробник: {{SELLER_NAME}}, {{SELLER_ADDRESS}}.

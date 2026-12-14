@@ -152,4 +152,4 @@ The driver in `jetson/xavier-nx-jp5/driver/sc16is7xx.c` is the Linux kernel driv
 
 ## Questions
 
-Write to {{SUPPORT_EMAIL}} or open an issue in this repository. Please put "SPI-2UART" in the title.
+Open an issue in this repository. Please put "SPI-2UART" in the title.

@@ -23,4 +23,4 @@ The firmware and software are open source under the licence in the `LICENSE` fil
 
 ## Questions
 
-Write to {{SUPPORT_EMAIL}} or open an issue here. Please name the product in the title.
+Open an issue here. Please name the product in the title.

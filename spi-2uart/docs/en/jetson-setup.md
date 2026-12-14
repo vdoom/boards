@@ -107,7 +107,7 @@ This makes the previous boot entry the default again and removes `/boot/sc16is75
 
 ## B. Orin Nano / Orin NX developer kit, JetPack 6
 
-> Not yet tested on hardware. The pins are the same as on the Xavier NX developer kit and the overlay compiles cleanly, but nobody has run this path on a real board yet. If you do, please tell us how it went: {{SUPPORT_EMAIL}}.
+> Not yet tested on hardware. The pins are the same as on the Xavier NX developer kit and the overlay compiles cleanly, but nobody has run this path on a real board yet.
 
 ### 1. Driver
 
