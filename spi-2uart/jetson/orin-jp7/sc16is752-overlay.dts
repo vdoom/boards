@@ -1,0 +1,58 @@
+// Orin NX on P3768, L4T R39.2.1. Reuse the clock, SPI client and IRQ binding.
+#include "../orin-jp6/sc16is752-spi-uart-overlay.dts"
+
+/ {
+	fragment@2 {
+		target = <&pinmux>;
+		__overlay__ {
+			sc16_spi_pins: sc16-spi-pins {
+				mosi-sck {
+					nvidia,pins = "spi1_mosi_pz5", "spi1_sck_pz3";
+					nvidia,function = "spi1";
+					nvidia,gpio-mode = <1>;
+					nvidia,pull = <1>;
+					nvidia,tristate = <0>;
+					nvidia,enable-input = <1>;
+				};
+				miso {
+					nvidia,pins = "spi1_miso_pz4";
+					nvidia,function = "spi1";
+					nvidia,gpio-mode = <1>;
+					nvidia,pull = <1>;
+					nvidia,tristate = <1>;
+					nvidia,enable-input = <1>;
+				};
+				cs0 {
+					nvidia,pins = "spi1_cs0_pz6";
+					nvidia,function = "spi1";
+					nvidia,gpio-mode = <1>;
+					nvidia,pull = <2>;
+					nvidia,tristate = <0>;
+					nvidia,enable-input = <1>;
+				};
+			};
+		};
+	};
+
+	// Keep the pinmux controller's own default state for e.g. IMX415 IR-cut.
+	fragment@3 {
+		target-path = "/bus@0/spi@3210000";
+		__overlay__ {
+			pinctrl-names = "default";
+			pinctrl-0 = <&sc16_spi_pins>;
+		};
+	};
+
+	// PY.03 is already muxed as GPIO on stock P3768. Keep it as an input.
+	fragment@4 {
+		target = <&gpio>;
+		__overlay__ {
+			sc16is752-irq {
+				gpio-hog;
+				gpios = <TEGRA234_MAIN_GPIO(Y, 3) GPIO_ACTIVE_HIGH>;
+				input;
+				line-name = "sc16is752-irq";
+			};
+		};
+	};
+};

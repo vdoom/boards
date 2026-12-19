@@ -13,7 +13,8 @@ The board is printed "JETSON SPI > 2x UART rev A".
 | | |
 |---|---|
 | Tested on | Jetson Xavier NX developer kit (module P3668 on carrier P3509), JetPack 5, L4T 35.4.1: both ports talk MAVLink 2 with ArduPilot 4.6.3 at 115200 baud through a straight cable. Higher speeds and RTS/CTS are not tested yet |
-| Also fits | Jetson Orin Nano / Orin NX developer kit (carrier P3768): the same header pins. A JetPack 6 overlay is included, but it has not been tested on hardware yet |
+| Orin NX on P3768 | JetPack 7, L4T R39.2.1. Both ports received ArduPilot MAVLink 2 at 115200 baud. J2 passed internal loopback and J3 also passed a two-way parameter read. Boot after installation still needs verification |
+| Other Orin configurations | The JetPack 6 overlay and Orin Nano on JetPack 7 remain untested on hardware |
 | Ports | 2 × UART with RTS/CTS: `/dev/ttySC0` on J2, `/dev/ttySC1` on J3. 3.3 V levels. Device-side TELEM pinout: a straight 1:1 cable to the flight controller |
 | Speed | Standard rates up to 921600 baud (14.7456 MHz crystal), 64-byte FIFO in each direction; tested at 115200. Both ports share a 4 MHz SPI link: above 460800 baud, use RTS/CTS |
 | Jetson side | 2×5 socket on J12 pins 17–26: 3.3 V, GND, SPI1 (MOSI, MISO, SCK, CS0) and the interrupt on pin 18 |
@@ -52,7 +53,7 @@ The board is printed "JETSON SPI > 2x UART rev A".
 - Chips face up. The board hangs outwards past the edge of the developer kit, not over the heatsink.
 - **Check before the first time:** with the Jetson on and nothing plugged in, measure J12 pin 17 against pin 20 or pin 25. It must read 3.3 V. If you see 5 V, you are counting from the wrong end. Then power off and plug the board in.
 
-The drawing is made from NVIDIA's 3D model of the Orin Nano developer kit. The board was fitted and tested on a Xavier NX developer kit; find pin 1 and check pin 17 the same way on either kit.
+The drawing uses NVIDIA's 3D model of the Orin Nano developer kit. The board was fitted and tested on Xavier NX and Orin NX developer kits. Locate pin 1 and check pin 17 the same way on either kit.
 
 ## 3. Connectors J2 and J3
 
@@ -79,7 +80,7 @@ The pinout is the device side of a TELEM link: pin 2 is the board's RX, pin 3 it
 
 **The GH cable that comes in the box with a flight controller is crossed:** it swaps wires 2 and 3, and possibly 4 and 5. With it, the board receives nothing at any speed, and the TX outputs of the board and the flight controller (possibly RTS too) are wired to each other. Do not use it as it is. Either:
 
-- **Re-pin one end of the stock cable.** Swap wires 2 and 3, and 4 and 5 if those are crossed too. A GH contact comes out of the housing when you lift its latch with a needle. For TX and RX alone, three wires are enough: 2→3, 3→2, 6→6.
+- **Re-pin one end of a crossed cable.** Swap wires 2 and 3, and 4 and 5 if those are crossed too. A GH contact comes out of the housing when you lift its latch with a needle. For TX and RX without flow control, the finished cable needs three connections, **2→2, 3→3, 6→6**.
 - **Or use a straight 1:1 GH 6-pin cable.** To tell: lay both plugs side by side, the same way up. If the wire colours run in the same order, the cable is straight. With a multimeter: pin 2 must beep to pin 2 at the other end.
 
 Tested with a re-pinned cable: both ports talk MAVLink 2 with ArduPilot 4.6.3 at 115200 baud, in both directions.
@@ -90,6 +91,7 @@ Tested with a re-pinned cable: both ports talk MAVLink 2 with ArduPilot 4.6.3 at
 
 - **Xavier NX developer kit, JetPack 5 (tested):** the folder [`jetson/xavier-nx-jp5/`](jetson/xavier-nx-jp5/) has everything: the `sc16is7xx` driver module (the stock kernel does not have it), the device-tree overlay and `install.py`, which builds both, adds a boot entry and keeps the previous one as a fallback. `selftest.py` checks the result with a loopback test.
 - **Orin Nano / Orin NX developer kit, JetPack 6 (not yet tested on hardware):** the overlay [`jetson/orin-jp6/`](jetson/orin-jp6/) and manual steps with `jetson-io`. You build the driver module for your kernel yourself.
+- **Orin NX, JetPack 7 (L4T R39.2.1, Linux 6.8.12)** — [Installer and MAVLink checks](jetson/orin-jp7/). Run `python3 install.py --dry-run` from that folder first. The installer configures the header pins and keeps the previous boot entry and camera overlays.
 
 ## Flight controller
 
@@ -143,9 +145,10 @@ SPI is the controller at `spi@3210000`, called "spi1" in `jetson-io`.
 | Path | What |
 |---|---|
 | `README.md`, `README.uk.md` | This guide |
-| `docs/en/jetson-setup.md`, `docs/uk/jetson-setup.md` | Jetson setup step by step: Xavier NX with JetPack 5, Orin with JetPack 6 |
+| `docs/en/jetson-setup.md`, `docs/uk/jetson-setup.md` | Jetson setup for Xavier NX with JetPack 5 and Orin with JetPack 6 or 7 |
 | `jetson/xavier-nx-jp5/` | Xavier NX, JetPack 5: overlay, `sc16is7xx` driver source, `install.py`, `selftest.py` |
 | `jetson/orin-jp6/` | Orin Nano / Orin NX, JetPack 6: overlay |
+| `jetson/orin-jp7/` | Orin on P3768, JetPack 7. Installer, module build, overlay, status and MAVLink checks |
 | `images/` | Renders of the board and the diagrams in this guide |
 
 The driver in `jetson/xavier-nx-jp5/driver/sc16is7xx.c` is the Linux kernel driver (GPL-2.0+, see its header) with compatibility changes and one bug fix, both marked in the file.

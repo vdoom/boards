@@ -8,6 +8,7 @@ The board is a standard NXP SC16IS752 on SPI, handled by the Linux driver `sc16i
 |---|---|---|---|
 | Xavier NX (module P3668 on carrier P3509) | 5.x (L4T r35) | **Tested** on L4T 35.4.1: both ports, loopback, MAVLink 2 with ArduPilot 4.6.3 at 115200 through a straight cable | [`jetson/xavier-nx-jp5/`](../../jetson/xavier-nx-jp5/) |
 | Orin Nano / Orin NX (carrier P3768) | 6.x (L4T r36) | Overlay included, **not yet tested on hardware** | [`jetson/orin-jp6/`](../../jetson/orin-jp6/) |
+| Orin NX (P3767-0001 on P3768) | 7.x (R39.2.1, Linux 6.8.12) | Both ports received MAVLink 2 at 115200 baud. See section C for the installer and remaining checks | [`jetson/orin-jp7/`](../../jetson/orin-jp7/) |
 
 First solder the socket and plug the board in as described in the [README](../../README.md), with the Jetson powered off.
 
@@ -163,6 +164,66 @@ If the ports appear but the test reports `TX stalled`, the interrupt does not ar
 ### Undo
 
 Run `jetson-io` again and remove the overlay, or pick the previous entry in `/boot/extlinux/extlinux.conf`.
+
+## C. Orin NX on P3768 with JetPack 7
+
+The [installer](../../jetson/orin-jp7/install.py) targets L4T R39 and `6.8.12-*-tegra` on P3768. Orin Nano on the same carrier has not been tested. Keep the whole `jetson/` folder because the overlay includes the JetPack 6 clock and SPI definitions. Skip the JetPack 6 setup steps. The installer configures SPI1 and keeps J12 pin 18 as the interrupt input. Leave SPI3 disabled.
+
+### Prepare and preview
+
+From the `jetson/` directory, check the release and install the tools. The kernel headers must match `uname -r`. Install the matching `nvidia-l4t-kernel-headers` package if they are missing.
+
+```sh
+cd orin-jp7
+head -1 /etc/nv_tegra_release
+uname -r
+sudo apt install build-essential curl device-tree-compiler kmod
+python3 install.py --dry-run
+```
+
+The preview downloads and verifies the Linux v6.8.12 driver, builds it, merges the board overlay into a copy of the base DTB and tests the result with existing overlays. It prints the boot menu changes without writing to `/boot` or `/lib/modules`. Check the source entry, DTB and camera overlays in the output.
+
+### Install and verify
+
+```sh
+sudo python3 install.py
+sudo reboot
+```
+
+The installer saves a dated backup of `/boot/extlinux/extlinux.conf` and makes `SC16IS752` the default. It leaves the original boot entry available. After reboot, return to `jetson/orin-jp7/` and run
+
+```sh
+python3 install.py --status
+```
+
+Expect five `[ OK ]` lines for the running device tree, bound driver, interrupt and both ports. If the device tree check fails, verify that the Jetson booted the new entry. If the ports are missing, check `sudo dmesg | grep -Ei 'spi0.0|sc16is|ttySC'`. For permission errors, add your account to `dialout` with `sudo usermod -aG dialout "$USER"` and log in again.
+
+### Test with ArduPilot
+
+Use a straight 1:1 cable and close other serial clients. Install the optional Python packages in a virtual environment. Run the command for the connected port. Both listen at 115200 baud by default.
+
+```sh
+sudo apt install python3-venv
+python3 -m venv ~/.venvs/spi-2uart
+. ~/.venvs/spi-2uart/bin/activate
+python3 -m pip install pyserial pymavlink
+python3 check_mavlink.py /dev/ttySC0  # J2, A
+python3 check_mavlink.py /dev/ttySC1  # J3, B
+```
+
+Add `--query` to check both directions by reading `SYSID_THISMAV` from a disarmed controller. No parameter is changed. For an unused port, run `python3 ../xavier-nx-jp5/selftest.py loopback /dev/ttySC0 -i` or substitute `/dev/ttySC1`. Internal loopback bypasses the cable.
+
+On R39.2.1, a temporary driver binding passed internal loopback on A, received ArduPilot heartbeats on both ports and read a parameter on B. The combined DTB with the IMX415 overlay passed offline checks. Booting that configuration, external TX on A, higher baud rates and RTS/CTS remain unverified.
+
+### Updates and rollback
+
+After a supported kernel update, install matching headers and rerun the preview and installer. The installer starts from the original DTB each time. If boot fails, select the previous entry in the Jetson boot menu. To preview removal and then restore the previous default, run
+
+```sh
+python3 install.py --uninstall --dry-run
+sudo python3 install.py --uninstall
+sudo reboot
+```
 
 ## Settings
 
